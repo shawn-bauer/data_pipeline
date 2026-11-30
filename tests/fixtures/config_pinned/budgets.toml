@@ -1,0 +1,13 @@
+# Money is a decimal string. Bedrock only; other AWS charges are reported separately.
+[budgets]
+monthly_total_cap_usd = "100.0"
+batch_usd = "80.00"
+interactive_usd = "2E+1"
+backfill_cap_usd = "800"   # one-time exception, tracked separately
+
+# AC-10.2.4: the backfill budget is usable only when the owner's approval is recorded here.
+# Not approved by default (fail closed); the owner records approval by editing this table.
+[budgets.backfill_approval]
+approved = false
+approved_by = ""
+approved_on = ""

@@ -1,0 +1,18 @@
+[fact_types]
+priority = [
+  "potency",
+  "resistance_mechanism",
+  "co_mutation_effect",
+  "clinical_outcome",
+  "driver_pathway",
+  "disease_information",
+]
+# Default: all six priority fact types count as high impact.
+high_impact = [
+  "potency",
+  "resistance_mechanism",
+  "co_mutation_effect",
+  "clinical_outcome",
+  "driver_pathway",
+  "disease_information",
+]

@@ -1,0 +1,9 @@
+[retrieval]
+rrf_k = 60
+support_check_enabled = true
+
+[retrieval.latency_targets_seconds]
+search_p95_no_rerank = 2
+search_p95_rerank = 3
+qa_first_output = 5
+qa_full_p95 = 20

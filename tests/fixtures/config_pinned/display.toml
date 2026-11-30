@@ -1,0 +1,13 @@
+# Display policy per content type, with optional per-license overrides (Phase 1 key, OC-2).
+# Abstracts and metadata are shown; full-text excerpts are stored but not shown.
+[display.policy.abstract]
+default = true
+by_license = {}
+
+[display.policy.metadata]
+default = true
+by_license = {}
+
+[display.policy.full_text_excerpt]
+default = false
+by_license = {}

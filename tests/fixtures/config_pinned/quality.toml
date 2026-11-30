@@ -1,0 +1,11 @@
+[quality]
+chembl_conflict_fold = "3"
+# The design gives no value for the ambiguous-mention threshold. 0.5 is a provisional
+# placeholder to be tuned in Phase 1; it is unused until the feature lands.
+entity_candidate_min_confidence = "0.5"
+
+[quality.plausibility]
+molar_potency_min_molar = "1E-12"
+molar_potency_max_molar = "1"                # 1 M
+percentage_min = "-0.00"
+percentage_max = "100"

@@ -1,0 +1,45 @@
+[build-system]
+requires = ["hatchling==1.27.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "kras"
+version = "0.1.0"
+description = "Scientific knowledge curation and semantic search (KRAS pilot foundations)"
+requires-python = ">=3.11,<3.12"
+dependencies = []  # no runtime dependencies: tomllib and a hand-written strict validator (Q3)
+
+[dependency-groups]
+dev = [
+    "mypy==1.13.0",
+    "pytest==8.4.2",
+    "ruff==0.8.6",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/kras"]
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra --strict-markers --strict-config --import-mode=importlib"
+markers = [
+    "unit: fast deterministic tests with boundaries faked",
+    "integration: tests that need the local Docker stack",
+    "golden: golden-output comparisons against pinned baselines",
+]
+
+[tool.uv]
+default-groups = ["dev"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "PL", "RUF"]
+ignore = [
+    "E501",    # line length is owned by `ruff format`; long prose lines are fine
+    "PLR0913", # boundary-injected keyword-only parameters (clock, world, ...) are deliberate
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests assert on literal values and build wide fake/fixture signatures.
+"tests/**" = ["PLR2004", "PLR0913", "PLR0915", "PLR0912"]

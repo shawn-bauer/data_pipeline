@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.DS_Store
+.env
+*.egg-info/
+dist/
+build/
+
+# Harness pipeline state and scan output (local only)
+.harness/state/
+.harness/scans/

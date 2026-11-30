@@ -1,0 +1,17 @@
+# Structural only: lists the section files. Not part of any hash (design D-1).
+# The loader reads exactly these files and refuses an unlisted *.toml in this directory.
+files = [
+  "access.toml",
+  "budgets.toml",
+  "pricing.toml",
+  "selection.toml",
+  "fact_types.toml",
+  "scoring.toml",
+  "review.toml",
+  "verification.toml",
+  "quality.toml",
+  "display.toml",
+  "guardrails.toml",
+  "retrieval.toml",
+  "operations.toml",
+]

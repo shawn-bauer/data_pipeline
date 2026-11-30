@@ -1,0 +1,8 @@
+[guardrails]
+verbatim_copy_max_run_tokens = 12
+limitations_notice = """
+These answers are AI-generated and may be incomplete or wrong. \
+The corpus covers KRAS in oncology from 2013 onward: PubMed titles and abstracts plus \
+open-access full text, as of the snapshot date shown with this notice. \
+Full-text excerpts are not shown, so verify claims at the source. \
+Machine-extracted facts have not been reviewed by a person."""

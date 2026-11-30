@@ -1,0 +1,12 @@
+[selection]
+date_window_start_year = 2013            # "2013 onward"
+# Licenses that allow AI processing for this use. Provisional: the design names the
+# classes CC-BY, CC-BY-NC and pubmed-abstract; the rest is the owner's call to confirm.
+# ND variants and "other / no machine-readable license" are excluded by default.
+license_allowlist = ["CC0", "CC-BY", "CC-BY-SA", "CC-BY-NC", "CC-BY-NC-SA", "pubmed-abstract"]
+# Versioned and curator-confirmed; only entries with kras_mechanism = true select papers.
+# Empty until the owner or the compound-list build adds entries.
+pilot_compounds = []
+cost_model_sample_size = 200             # AC-10.1.3
+path2_precision_sample_size = 100        # AC-10.1.14
+path2_precision_min = "0.80"             # AC-10.1.14

@@ -1,0 +1,407 @@
+# Configuration inventory (design D-6). Reviewed by the owner.
+#
+# Documentation only: the loader never reads this file, and the effective value is always
+# the one in config/. `default` is the design's initial value as text.
+#
+# anchor = "<AC id or section heading> :: \"<quoted phrase>\"". For source = "marker" the
+# phrase is the text immediately before a "(configurable" marker in design.md; for
+# source = "prose" it is a phrase inside that heading's section or that AC.
+# phase: P0 and P1 keys are required by the schema (OC-2); P2 keys are not in the schema.
+
+[[key]]
+key = "selection.date_window_start_year"
+anchor = "Scientific Knowledge Curation & Semantic Search — Technical Spec :: \"2013 onward\""
+default = "2013"
+phase = "P0"
+source = "marker"
+
+[[key]]
+key = "selection.date_window_start_year"
+anchor = "Pilot scope: KRAS in oncology :: \"published 2013 or later\""
+default = "2013"
+phase = "P0"
+source = "marker"
+
+[[key]]
+key = "selection.license_allowlist"
+anchor = "Pilot scope: KRAS in oncology :: \"including non-commercial\""
+default = "CC0, CC-BY, CC-BY-SA, CC-BY-NC, CC-BY-NC-SA, pubmed-abstract"
+phase = "P0"
+source = "marker"
+note = "Owner approved the six-class starting allowlist on 2026-11-29."
+
+[[key]]
+key = "quality.chembl_conflict_fold"
+anchor = "Step 5 — Silver: quality gates :: \"a value that differs more than 3-fold\""
+default = "3"
+phase = "P1"
+source = "marker"
+
+[[key]]
+key = "guardrails.verbatim_copy_max_run_tokens"
+anchor = "Output guardrails :: \"a run of 12 or more consecutive tokens\""
+default = "12"
+phase = "P1"
+source = "marker"
+
+[[key]]
+key = "review.not_reproduced_hide_after_runs"
+anchor = "Re-alignment after re-extraction :: \"fail to reproduce it\""
+default = "2"
+phase = "P1"
+source = "marker"
+
+[[key]]
+key = "operations.full_reextraction_min_interval_months"
+anchor = "Re-alignment after re-extraction :: \"runs at most once per quarter\""
+default = "3"
+phase = "P1"
+source = "marker"
+
+[[key]]
+key = "budgets.monthly_total_cap_usd"
+anchor = "Operations :: \"Monthly total cap US $100\""
+default = "100"
+phase = "P0"
+source = "marker"
+
+[[key]]
+key = "access.token_lifespan_minutes"
+anchor = "AC-1.1.2 :: \"within 15 minutes\""
+default = "15"
+phase = "P0"
+source = "marker"
+
+[[key]]
+key = "review.not_reproduced_hide_after_runs"
+anchor = "AC-3.2.4 :: \"after 2\""
+default = "2"
+phase = "P1"
+source = "marker"
+
+[[key]]
+key = "review.auto_confirm_sample_rate"
+anchor = "AC-3.3.4 :: \"At least 5%\""
+default = "0.05"
+phase = "P1"
+source = "marker"
+
+[[key]]
+key = "review.auto_confirm_error_rate_limit"
+anchor = "AC-3.3.4 :: \"exceeds 2%\""
+default = "0.02"
+phase = "P1"
+source = "marker"
+
+[[key]]
+key = "review.tier1_curated_fraction_limit"
+anchor = "AC-3.4.1 :: \"more than 5%\""
+default = "0.05"
+phase = "P1"
+source = "marker"
+
+[[key]]
+key = "operations.full_reextraction_min_interval_months"
+anchor = "AC-3.4.3 :: \"less than 3 months ago\""
+default = "3"
+phase = "P1"
+source = "marker"
+
+[[key]]
+key = "verification.kb_release_sample"
+anchor = "AC-4.3.1 :: \"max(10% of curated facts, 200))\""
+default = "fraction 0.10, minimum 200"
+phase = "P1"
+source = "marker"
+
+[[key]]
+key = "verification.back_extraction_agreement_min"
+anchor = "AC-4.3.4 :: \"below 0.95\""
+default = "0.95"
+phase = "P1"
+source = "marker"
+
+[[key]]
+key = "operations.full_reindex_chunk_fraction"
+anchor = "AC-7.2.3 :: \"more than 20%\""
+default = "0.20"
+phase = "P1"
+source = "marker"
+
+[[key]]
+key = "selection.cost_model_sample_size"
+anchor = "AC-10.1.3 :: \"a sample of 200 selected documents\""
+default = "200"
+phase = "P0"
+source = "marker"
+
+[[key]]
+key = "selection.path2_precision_sample_size"
+anchor = "AC-10.1.14 :: \"a random sample of 100 records\""
+default = "100"
+phase = "P0"
+source = "marker"
+
+[[key]]
+key = "selection.path2_precision_min"
+anchor = "AC-10.1.14 :: \"If it is below 0.80\""
+default = "0.80"
+phase = "P0"
+source = "marker"
+
+[[key]]
+key = "quality.entity_candidate_min_confidence"
+anchor = "AC-12.2.2 :: \"No candidate below the threshold\""
+default = "0.5"
+phase = "P1"
+source = "marker"
+note = "The design gives no value; 0.5 is a provisional placeholder to be tuned in Phase 1."
+
+[[key]]
+key = "quality.chembl_conflict_fold"
+anchor = "AC-12.3.2 :: \"more than 3-fold\""
+default = "3"
+phase = "P1"
+source = "marker"
+
+[[key]]
+key = "retrieval.support_check_enabled"
+anchor = "AC-13.3.2 :: \"A support check\""
+default = "true"
+phase = "P1"
+source = "marker"
+
+[[key]]
+key = "retrieval.latency_targets_seconds"
+anchor = "AC-13.4.1 :: \"full answer p95 ≤ 20 s\""
+default = "search 2 s / 3 s with rerank, first output 5 s, full answer 20 s"
+phase = "P1"
+source = "marker"
+
+[[key]]
+key = "guardrails.verbatim_copy_max_run_tokens"
+anchor = "AC-14.1.1 :: \"12 or more\""
+default = "12"
+phase = "P1"
+source = "marker"
+
+[[key]]
+key = "retrieval.rrf_k"
+anchor = "A3. Search requests (built by the API after query-side entity linking) :: \"where k = 60\""
+default = "60"
+phase = "P1"
+source = "marker"
+
+[[key]]
+key = "access.roles"
+anchor = "Security, licensing and governance :: \"defined in configuration\""
+default = "Reader, Analyst, Curator, Curation lead, Administrator (starting configuration table)"
+phase = "P0"
+source = "prose"
+note = "Structure validated in WU1; permission semantics and closed vocabulary belong to WU2."
+
+[[key]]
+key = "access.roles"
+anchor = "Human curation workflow :: \"granted to Curator and Curation lead by default and is configurable\""
+default = "view_excerpts granted to Curator and Curation lead"
+phase = "P0"
+source = "prose"
+
+[[key]]
+key = "budgets.batch_usd"
+anchor = "Operations :: \"a batch budget (default $80)\""
+default = "80"
+phase = "P0"
+source = "prose"
+
+[[key]]
+key = "budgets.interactive_usd"
+anchor = "Operations :: \"an interactive budget (default $20)\""
+default = "20"
+phase = "P0"
+source = "prose"
+
+[[key]]
+key = "budgets.backfill_cap_usd"
+anchor = "Operations :: \"default cap $800\""
+default = "800"
+phase = "P0"
+source = "prose"
+
+[[key]]
+key = "budgets.backfill_approval"
+anchor = "AC-10.2.4 :: \"owner's approval is recorded in configuration\""
+default = "not approved"
+phase = "P0"
+source = "prose"
+note = "Not approved by default (fail closed); the owner records approval."
+
+[[key]]
+key = "pricing.currency"
+anchor = "AC-10.1.3 :: \"versioned Bedrock price table\""
+default = "USD"
+phase = "P0"
+source = "prose"
+
+[[key]]
+key = "pricing.models"
+anchor = "AC-10.1.3 :: \"versioned Bedrock price table\""
+default = "empty table"
+phase = "P0"
+source = "prose"
+note = "The design gives no prices; the owner adds one entry per model. Consumers must refuse an empty table."
+
+[[key]]
+key = "selection.pilot_compounds"
+anchor = "Pilot scope: KRAS in oncology :: \"It is versioned and configurable\""
+default = "empty list"
+phase = "P0"
+source = "prose"
+note = "Built from ChEMBL and curator confirmation; empty until then."
+
+[[key]]
+key = "selection.license_allowlist"
+anchor = "Sources and acquisition :: \"configurable license allowlist\""
+default = "see marker row"
+phase = "P0"
+source = "prose"
+
+[[key]]
+key = "fact_types.priority"
+anchor = "Pilot scope: KRAS in oncology :: \"The fact-type list is configurable, and so is the set of types that count as high impact\""
+default = "potency, resistance_mechanism, co_mutation_effect, clinical_outcome, driver_pathway, disease_information"
+phase = "P0"
+source = "prose"
+
+[[key]]
+key = "fact_types.high_impact"
+anchor = "Pilot scope: KRAS in oncology :: \"The fact-type list is configurable, and so is the set of types that count as high impact\""
+default = "all six priority fact types"
+phase = "P0"
+source = "prose"
+
+[[key]]
+key = "fact_types.high_impact"
+anchor = "Re-alignment after re-extraction :: \"the configured high-impact fact types\""
+default = "all six priority fact types"
+phase = "P0"
+source = "prose"
+
+[[key]]
+key = "scoring.priority_weights"
+anchor = "Re-alignment after re-extraction :: \"The weights, values and thresholds above are starting values\""
+default = "severity 0.45, impact 0.25, low_confidence 0.20, usage 0.10"
+phase = "P1"
+source = "prose"
+
+[[key]]
+key = "scoring.severity_values"
+anchor = "Re-alignment after re-extraction :: \"The weights, values and thresholds above are starting values\""
+default = "1.0, 0.8, 0.5, 0.4, 0.3, 0.2, 0.1, 0"
+phase = "P1"
+source = "prose"
+
+[[key]]
+key = "scoring.impact_values"
+anchor = "Re-alignment after re-extraction :: \"The weights, values and thresholds above are starting values\""
+default = "1.0, 0.5, 0.2"
+phase = "P1"
+source = "prose"
+
+[[key]]
+key = "scoring.value_change_large_fold"
+anchor = "Re-alignment after re-extraction :: \"The weights, values and thresholds above are starting values\""
+default = "2"
+phase = "P1"
+source = "prose"
+
+[[key]]
+key = "review.tier1_curated_severity_min"
+anchor = "Re-alignment after re-extraction :: \"The weights, values and thresholds above are starting values\""
+default = "0.8"
+phase = "P1"
+source = "prose"
+
+[[key]]
+key = "review.tier1_priority_min"
+anchor = "Re-alignment after re-extraction :: \"The weights, values and thresholds above are starting values\""
+default = "0.6"
+phase = "P1"
+source = "prose"
+
+[[key]]
+key = "review.tier2_priority_min"
+anchor = "Re-alignment after re-extraction :: \"The weights, values and thresholds above are starting values\""
+default = "0.3"
+phase = "P1"
+source = "prose"
+
+[[key]]
+key = "review.auto_confirm_confidence_min"
+anchor = "Re-alignment after re-extraction :: \"The weights, values and thresholds above are starting values\""
+default = "0.90"
+phase = "P1"
+source = "prose"
+
+[[key]]
+key = "review.qc_double_review_rate"
+anchor = "Human curation workflow :: \"a sample of items (10%, configurable)\""
+default = "0.10"
+phase = "P1"
+source = "prose"
+
+[[key]]
+key = "quality.plausibility"
+anchor = "Step 5 — Silver: quality gates :: \"configurable realistic ranges\""
+default = "potency 1 pM to 1 M, percentages 0 to 100"
+phase = "P1"
+source = "prose"
+
+[[key]]
+key = "display.policy"
+anchor = "Sources and acquisition :: \"Display policy is set per content type and license\""
+default = "abstract and metadata shown, full-text excerpts hidden"
+phase = "P1"
+source = "prose"
+
+[[key]]
+key = "display.policy"
+anchor = "Security, licensing and governance :: \"The display policy is configurable per content type and license\""
+default = "abstract and metadata shown, full-text excerpts hidden"
+phase = "P1"
+source = "prose"
+
+[[key]]
+key = "guardrails.limitations_notice"
+anchor = "AC-14.1.3 :: \"text in configuration\""
+default = "notice text from AC-14.1.3"
+phase = "P1"
+source = "prose"
+
+[[key]]
+key = "retrieval.rrf_k"
+anchor = "AC-13.2.2 :: \"k = 60, configurable\""
+default = "60"
+phase = "P1"
+source = "prose"
+
+[[key]]
+key = "access.agent_service_role"
+anchor = "Security, licensing and governance :: \"Agent / service\""
+default = "not configured in Phase 0"
+phase = "P2"
+source = "prose"
+note = "Phase 2 role; documentation only, not in the schema."
+
+# Markers that are not configurable values (counted so the marker totals match).
+[[meta_marker]]
+anchor = "Requirements and acceptance criteria :: \"Thresholds marked\""
+reason = "Describes the marker convention; not a value."
+
+[[meta_marker]]
+anchor = "AC-11.1.1 :: \"Every value marked\""
+reason = "States the rule itself; not a value."
+
+[[meta_marker]]
+anchor = "WU-01 design decisions :: \"a sync test finds every `\""
+reason = "Names the marker in the inventory test description; not a value."

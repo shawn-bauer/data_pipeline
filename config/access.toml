@@ -1,0 +1,28 @@
+# Roles are action permissions, never content access (design D-4). Starting configuration
+# from "Security, licensing and governance". The "Agent / service" role is Phase 2 and the
+# "Pipeline service" identity is not a user role, so neither is listed.
+# The closed permission vocabulary and its validation arrive with WU2.
+[access]
+token_lifespan_minutes = 15   # AC-1.1.2: a removed role stops granting access within this window
+
+[access.roles.Reader]
+permissions = ["search", "read_content"]
+
+[access.roles.Analyst]
+permissions = ["search", "read_content", "structured_query", "save_analysis", "export"]
+
+[access.roles.Curator]
+permissions = [
+  "search", "read_content", "structured_query", "save_analysis", "export",
+  "curate", "view_excerpts",
+]
+
+[access.roles."Curation lead"]
+permissions = [
+  "search", "read_content", "structured_query", "save_analysis", "export",
+  "curate", "view_excerpts",
+  "adjudicate", "approve_promotion", "manage_guidelines", "view_project_analyses",
+]
+
+[access.roles.Administrator]
+permissions = ["manage_role_assignments", "manage_configuration"]

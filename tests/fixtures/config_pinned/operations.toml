@@ -1,0 +1,3 @@
+[operations]
+full_reextraction_min_interval_months = 3
+full_reindex_chunk_fraction = "0.20"

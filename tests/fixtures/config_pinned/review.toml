@@ -1,0 +1,10 @@
+[review]
+tier1_curated_severity_min = "0.8"
+tier1_priority_min = "0.6"
+tier2_priority_min = "0.3"
+auto_confirm_confidence_min = "0.90"
+auto_confirm_sample_rate = "0.05"
+auto_confirm_error_rate_limit = "0.02"
+tier1_curated_fraction_limit = "0.05"
+qc_double_review_rate = "0.10"
+not_reproduced_hide_after_runs = 2

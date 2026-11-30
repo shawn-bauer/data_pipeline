@@ -1,0 +1,9 @@
+# The versioned Bedrock price table (AC-10.1.3, AC-10.2.2). The design gives no prices, so
+# none are invented: the owner adds one entry per model, for example
+#   [pricing.models."<model id>"]
+#   input_usd_per_million = "..."
+#   output_usd_per_million = "..."
+# The cost model and reservation code must refuse to run on an empty table.
+[pricing]
+currency = "USD"
+models = {}

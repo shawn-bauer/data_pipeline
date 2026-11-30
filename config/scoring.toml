@@ -1,0 +1,25 @@
+# Review priority score P = 0.45 S + 0.25 I + 0.20 (1 - C) + 0.10 U (Phase 1 keys, OC-2).
+# Starting values; tuned in the pilot. Validated and versioned, unused until the feature lands.
+[scoring]
+value_change_large_fold = "2"
+
+[scoring.priority_weights]
+severity = "0.45"
+impact = "0.25"
+low_confidence = "0.20"
+usage = "0.10"
+
+[scoring.severity_values]
+polarity_flip_or_entity_change = "1.0"
+modifier_or_large_value_change = "0.8"
+context_certainty_or_conflict = "0.5"
+small_or_unharmonizable_value_change = "0.4"
+not_reproduced = "0.3"
+new_without_conflict = "0.2"
+error_field_only = "0.1"
+match = "0"
+
+[scoring.impact_values]
+high_impact = "1.0"
+other_kras = "0.5"
+other = "0.2"
