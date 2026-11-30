@@ -7,7 +7,9 @@ import subprocess
 from pathlib import Path
 
 
-def git(repo: Path, *args: str, author: str = "Alice Example") -> str:
+def git(
+    repo: Path, *args: str, author: str = "Alice Example", stdin: str | None = None
+) -> str:
     env = {
         "PATH": os.environ["PATH"],
         "HOME": str(repo),
@@ -26,6 +28,7 @@ def git(repo: Path, *args: str, author: str = "Alice Example") -> str:
         text=True,
         check=True,
         env=env,
+        input=stdin,
     )
     return out.stdout.strip()
 
