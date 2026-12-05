@@ -1,7 +1,7 @@
 # Config loader runbook (loader behaviour)
 
 Operational state (`KRAS_STATE_DIR`, the activation store and the audit file) is documented
-in `config-state.md` once WU3 lands. This page covers what the loader itself does.
+in `config-state.md`. This page covers what the loader itself does.
 
 ## Start refused: what each message means
 
