@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "interactions": [
+    {
+      "operation": "converse",
+      "request": {
+        "modelId": "example.model-v1",
+        "messages": [{"role": "user", "content": [{"text": "ping"}]}]
+      },
+      "response": {
+        "output": {"message": {"role": "assistant", "content": [{"text": "pong"}]}},
+        "stopReason": "end_turn",
+        "usage": {"inputTokens": 3, "outputTokens": 1, "totalTokens": 4}
+      }
+    }
+  ]
+}

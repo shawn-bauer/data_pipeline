@@ -11,6 +11,7 @@ dependencies = []  # no runtime dependencies: tomllib and a hand-written strict 
 
 [dependency-groups]
 dev = [
+    "detect-secrets==1.5.0",
     "mypy==1.13.0",
     "pytest==9.0.3",
     "ruff==0.8.6",
@@ -23,11 +24,12 @@ packages = ["src/kras"]
 minversion = "8.0"
 testpaths = ["tests"]
 pythonpath = ["."]
-addopts = "-ra --strict-markers --strict-config --import-mode=importlib"
+addopts = "-ra --strict-markers --strict-config --import-mode=importlib -m 'not integration and not bedrock_eval'"
 markers = [
     "unit: fast deterministic tests with boundaries faked",
     "integration: tests that need the local Docker stack",
     "golden: golden-output comparisons against pinned baselines",
+    "bedrock_eval: evaluations that call Bedrock; nightly or on merge only (AC-9.2.2)",
 ]
 
 [tool.uv]

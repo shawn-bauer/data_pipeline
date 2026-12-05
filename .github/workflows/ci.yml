@@ -1,0 +1,69 @@
+# CI for KRAS. Q2 (decided 2026-11-29): local first, GitHub later. This workflow runs the
+# same script as the local pre-commit check and becomes active once a remote exists.
+#
+# - check: every push and pull request. No Bedrock, no AWS credentials.
+# - bedrock-eval: nightly (schedule) and on push to main (merge) only (AC-9.2.2).
+#
+# TODO(supply chain): actions are pinned by version tag because commit SHAs could not be
+# verified offline. Before the first real run, replace each tag with its full commit SHA
+# (keep the tag as a trailing comment).
+name: ci
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "17 3 * * *" # nightly, 03:17 UTC
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: check (lint, types, tests, secret scan)
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    concurrency:
+      group: ci-check-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v4 # TODO: pin to full commit SHA
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v5 # TODO: pin to full commit SHA
+        with:
+          version: "0.13.9"
+      - name: Run the shared check script (integration tests included; runner has Docker)
+        run: scripts/check.sh --integration
+
+  bedrock-eval:
+    name: bedrock-eval (nightly and on merge)
+    if: github.event_name == 'schedule' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    # Own group, never cancelled: a later push or the nightly run must not kill an in-flight eval.
+    concurrency:
+      group: ci-bedrock-eval
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      # AWS auth is to be configured later (AC-11.4.1): prefer GitHub OIDC with a
+      # least-privilege role; no long-lived access keys. When configured, add
+      # `id-token: write` here and an aws-actions/configure-aws-credentials step that
+      # assumes the role named by a repository variable. Nothing is configured today.
+    steps:
+      - uses: actions/checkout@v4 # TODO: pin to full commit SHA
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v5 # TODO: pin to full commit SHA
+        with:
+          version: "0.13.9"
+      - name: Run Bedrock-calling evaluations
+        # Exit code 5 means no bedrock_eval tests exist yet (WU21 adds them); tolerated until then.
+        run: |
+          set +e
+          uv run --locked pytest -m bedrock_eval -q
+          rc=$?
+          if [ "$rc" -eq 5 ]; then echo "no bedrock_eval tests collected yet"; exit 0; fi
+          exit "$rc"
