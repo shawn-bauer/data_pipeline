@@ -15,3 +15,6 @@ build/
 # Harness pipeline state and scan output (local only)
 .harness/state/
 .harness/scans/
+
+# Local stack: generated keys and certificates never leave the workstation
+docker/certs/out/

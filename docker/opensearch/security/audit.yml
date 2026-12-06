@@ -1,0 +1,15 @@
+---
+_meta:
+  type: "audit"
+  config_version: 2
+config:
+  enabled: true
+  audit:
+    enable_rest: true
+    enable_transport: true
+    disabled_rest_categories: [AUTHENTICATED, GRANTED_PRIVILEGES]
+    disabled_transport_categories: [AUTHENTICATED, GRANTED_PRIVILEGES]
+    log_request_body: false
+    exclude_sensitive_headers: true
+  compliance:
+    enabled: false

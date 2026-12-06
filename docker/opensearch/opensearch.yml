@@ -1,0 +1,27 @@
+# Hardened single-node OpenSearch for the local KRAS stack (AC-11.4.3, AC-11.4.4).
+# No demo configuration: the demo installer is removed from the image (Dockerfile) and
+# DISABLE_INSTALL_DEMO_CONFIG=true is set in compose. Certificates come from
+# docker/certs/generate.sh, mounted read-only under /usr/share/opensearch/config/certs/.
+cluster.name: kras-local
+discovery.type: single-node
+network.host: 0.0.0.0   # inside the container; compose publishes only on 127.0.0.1
+
+plugins.security.ssl.transport.pemcert_filepath: certs/node.pem
+plugins.security.ssl.transport.pemkey_filepath: certs/node-key.pem
+plugins.security.ssl.transport.pemtrustedcas_filepath: certs/ca.pem
+plugins.security.ssl.transport.enforce_hostname_verification: false
+plugins.security.ssl.http.enabled: true
+plugins.security.ssl.http.pemcert_filepath: certs/node.pem
+plugins.security.ssl.http.pemkey_filepath: certs/node-key.pem
+plugins.security.ssl.http.pemtrustedcas_filepath: certs/ca.pem
+
+plugins.security.authcz.admin_dn:
+  - "CN=kras-os-admin,O=KRAS local stack"
+plugins.security.nodes_dn:
+  - "CN=opensearch.kras.local,O=KRAS local stack"
+
+plugins.security.allow_default_init_securityindex: true
+plugins.security.audit.type: internal_opensearch
+plugins.security.restapi.roles_enabled: ["all_access"]
+plugins.security.check_snapshot_restore_write_privileges: true
+plugins.security.enable_snapshot_restore_privilege: true
