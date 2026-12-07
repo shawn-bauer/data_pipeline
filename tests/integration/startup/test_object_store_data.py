@@ -14,8 +14,10 @@ from datetime import UTC, datetime
 
 import pytest
 
-from kras.startup.probes import run_docker, sigv4_authorization
-from tests.integration.startup.conftest import Stack, wait_until
+from kras.s3sig import sigv4_authorization
+from kras.startup.probes import run_docker
+from tests.integration.conftest import Stack
+from tests.integration.startup.conftest import wait_until
 
 pytestmark = pytest.mark.integration
 

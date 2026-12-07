@@ -53,6 +53,10 @@ SeaweedFS runs master, volume server, filer and S3 gateway in one process. The m
 
 Residual: the S3 gateway's own gRPC port (18333) listens on the network with the gateway and has no authentication; only the app shares that network, and the app already holds the S3 keys. Closing it needs gRPC mutual TLS (`security.toml` `[grpc]` with certificates from `docker/certs/`), which is left to the unit that gives the app a real object-store client.
 
+## Pipeline runner on the object store
+
+The runner (`kras.runner`) writes outputs, dead letters and manifests with `If-None-Match: *`. The pinned SeaweedFS answers 412 for an existing key (checked by `tests/integration/runner/test_runner_on_seaweedfs.py::test_if_none_match_on_an_existing_key`), so an object is not replaced. Precondition: run one writer per stage at a time; the guarantee rests on that server behaviour, so re-check the test when the SeaweedFS image pin changes.
+
 ## Things to know
 
 - **Recreate an old `objectstore-data` volume.** The object store now runs as the image's `seaweed` user with a read-only root filesystem. A volume created by an earlier build that ran as root is owned by root and the store then fails with `permission denied`. Remove it and let compose create a fresh one (this deletes the stored objects): `docker compose -f docker/compose.yaml --env-file .env down` then `docker volume rm kras_objectstore-data`, then `up -d` again. Fresh volumes inherit the image's ownership of `/data`.

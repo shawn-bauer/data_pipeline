@@ -38,12 +38,10 @@ from kras.startup.probes import (
     run_docker,
     s3_list_buckets_status,
 )
+from tests.integration.conftest import CERT_SCRIPT, COMPOSE_FILE, Stack
 from tests.integration.startup.conftest import (
-    CERT_SCRIPT,
-    COMPOSE_FILE,
     OPENSEARCH_UPSTREAM,
     SEAWEED_IMAGE,
-    Stack,
     throwaway_container,
     wait_until,
 )
