@@ -1,0 +1,6 @@
+"""Fixture, stored as .py.txt so linters and test collection skip it.
+
+Copied to ``sbx_raises_at_import.py`` by the tests: importing it raises a non-ImportError.
+"""
+
+raise RuntimeError("boom at import time")

@@ -1,0 +1,8 @@
+"""Fixture, stored as .py.txt so linters and test collection skip it.
+
+Copied to ``sbx_syntax_error.py`` by the tests: importing it raises SyntaxError.
+"""
+
+
+def parse(inp:
+    return b"never reached"

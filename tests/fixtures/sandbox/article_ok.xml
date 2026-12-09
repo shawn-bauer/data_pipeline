@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PubmedArticleSet xmlns:xlink="http://www.w3.org/1999/xlink">
+  <PubmedArticle>
+    <MedlineCitation>
+      <PMID>111</PMID>
+      <Article><ArticleTitle>KRAS G12C &amp; sotorasib <i>in vitro</i></ArticleTitle></Article>
+    </MedlineCitation>
+  </PubmedArticle>
+  <PubmedArticle>
+    <MedlineCitation><PMID>222</PMID><Article><ArticleTitle link="x" xlink:href="h">Second</ArticleTitle></Article></MedlineCitation>
+  </PubmedArticle>
+</PubmedArticleSet>

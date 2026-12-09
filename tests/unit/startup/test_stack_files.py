@@ -103,7 +103,7 @@ def test_every_image_is_pinned_by_digest() -> None:
         for ln in _code_lines(COMPOSE)
         if "image:" in ln and "kras/" not in ln
     ]
-    assert len(refs) == 5
+    assert len(refs) == 6  # +1: docker/sandbox/Dockerfile (WU14), same base as the app
     assert all(digest.search(r) for r in refs), refs
 
 

@@ -17,6 +17,7 @@ from unittest import mock
 
 import pytest
 
+from kras.s3sig import sigv4_authorization
 from kras.startup import checks, probes
 from kras.startup.checks import PortBinding, run_checks
 from kras.startup.probes import (
@@ -32,7 +33,6 @@ from kras.startup.probes import (
     probe_plaintext,
     probe_tls,
     s3_list_buckets_status,
-    sigv4_authorization,
 )
 
 # The secret key printed in AWS's published SigV4 test suite (documentation, not a credential).
