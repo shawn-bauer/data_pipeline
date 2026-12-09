@@ -1,0 +1,167 @@
+[
+  {
+    "allowed": true,
+    "doc_id": "PMC:PMC9000004#fulltext",
+    "license_class": "CC0",
+    "license_raw": "CC0",
+    "part": "fulltext",
+    "reason": "license is on the allowlist",
+    "record_ref": "PMC9000004",
+    "source": "pmc_oa",
+    "work_id": "PMC:PMC9000004"
+  },
+  {
+    "allowed": true,
+    "doc_id": "PMID:100001#abstract",
+    "license_class": "pubmed-abstract",
+    "license_raw": null,
+    "part": "abstract",
+    "reason": "license is on the allowlist",
+    "record_ref": "pubmed26n0001.xml.gz#v1",
+    "source": "pubmed",
+    "work_id": "PMID:100001"
+  },
+  {
+    "allowed": true,
+    "doc_id": "PMID:100001#fulltext",
+    "license_class": "CC-BY-NC",
+    "license_raw": "CC BY-NC",
+    "part": "fulltext",
+    "reason": "license is on the allowlist",
+    "record_ref": "PMC9000001",
+    "source": "pmc_oa",
+    "work_id": "PMID:100001"
+  },
+  {
+    "allowed": true,
+    "doc_id": "PMID:100002#abstract",
+    "license_class": "pubmed-abstract",
+    "license_raw": null,
+    "part": "abstract",
+    "reason": "license is on the allowlist",
+    "record_ref": "pubmed26n0003.xml.gz#v2",
+    "source": "pubmed",
+    "work_id": "PMID:100002"
+  },
+  {
+    "allowed": false,
+    "doc_id": "PMID:100002#fulltext",
+    "license_class": "CC-BY-NC-ND",
+    "license_raw": "CC BY-NC-ND",
+    "part": "fulltext",
+    "reason": "license class CC-BY-NC-ND is not on the license allowlist",
+    "record_ref": "PMC9000002",
+    "source": "pmc_oa",
+    "work_id": "PMID:100002"
+  },
+  {
+    "allowed": true,
+    "doc_id": "PMID:100003#abstract",
+    "license_class": "pubmed-abstract",
+    "license_raw": null,
+    "part": "abstract",
+    "reason": "license is on the allowlist",
+    "record_ref": "pubmed26n0001.xml.gz#v1",
+    "source": "pubmed",
+    "work_id": "PMID:100003"
+  },
+  {
+    "allowed": false,
+    "doc_id": "PMID:100003#fulltext",
+    "license_class": "NO-CC",
+    "license_raw": "NO-CC CODE",
+    "part": "fulltext",
+    "reason": "license class NO-CC is not on the license allowlist",
+    "record_ref": "PMC9000003",
+    "source": "pmc_oa",
+    "work_id": "PMID:100003"
+  },
+  {
+    "allowed": false,
+    "doc_id": "PMID:100004#abstract",
+    "license_class": "pubmed-abstract",
+    "license_raw": null,
+    "part": "abstract",
+    "reason": "record has no title and no abstract text",
+    "record_ref": "pubmed26n0001.xml.gz#v1",
+    "source": "pubmed",
+    "work_id": "PMID:100004"
+  },
+  {
+    "allowed": false,
+    "doc_id": "PMID:100005#abstract",
+    "license_class": "pubmed-abstract",
+    "license_raw": null,
+    "part": "abstract",
+    "reason": "deleted from PubMed by DeleteCitation in pubmed26n0004.xml.gz",
+    "record_ref": "pubmed26n0004.xml.gz",
+    "source": "pubmed",
+    "work_id": "PMID:100005"
+  },
+  {
+    "allowed": true,
+    "doc_id": "PMID:100006#abstract",
+    "license_class": "pubmed-abstract",
+    "license_raw": null,
+    "part": "abstract",
+    "reason": "license is on the allowlist",
+    "record_ref": "pubmed26n0004.xml.gz#v2",
+    "source": "pubmed",
+    "work_id": "PMID:100006"
+  },
+  {
+    "allowed": true,
+    "doc_id": "PMID:100007#abstract",
+    "license_class": "pubmed-abstract",
+    "license_raw": null,
+    "part": "abstract",
+    "reason": "license is on the allowlist",
+    "record_ref": "pubmed26n0003.xml.gz#v1",
+    "source": "pubmed",
+    "work_id": "PMID:100007"
+  },
+  {
+    "allowed": true,
+    "doc_id": "PMID:100008#fulltext",
+    "license_class": "CC-BY",
+    "license_raw": "cc-by",
+    "part": "fulltext",
+    "reason": "license is on the allowlist",
+    "record_ref": "PMC9000005",
+    "source": "pmc_oa",
+    "work_id": "PMID:100008"
+  },
+  {
+    "allowed": false,
+    "doc_id": "PMID:100009#fulltext",
+    "license_class": "MISSING",
+    "license_raw": null,
+    "part": "fulltext",
+    "reason": "license is missing; documents without a license are not imported",
+    "record_ref": "PMC9000006",
+    "source": "pmc_oa",
+    "work_id": "PMID:100009"
+  },
+  {
+    "allowed": true,
+    "doc_id": "PMID:100010#fulltext",
+    "license_class": "CC-BY-SA",
+    "license_raw": "CC BY-SA 4.0",
+    "part": "fulltext",
+    "reason": "license is on the allowlist",
+    "record_ref": "PMC9000007",
+    "source": "pmc_oa",
+    "work_id": "PMID:100010"
+  },
+  {
+    "allowed": false,
+    "doc_id": "PMID:100011#fulltext",
+    "license_class": "UNKNOWN",
+    "license_raw": "Publisher custom terms",
+    "part": "fulltext",
+    "reason": "license 'Publisher custom terms' is not recognised; unrecognised licenses are not imported",
+    "record_ref": "PMC9000008",
+    "source": "pmc_oa",
+    "work_id": "PMID:100011"
+  }
+]

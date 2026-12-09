@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE PubmedArticleSet PUBLIC "-//NLM//DTD PubMedArticle, 1st January 2026//EN" "https://dtd.nlm.nih.gov/ncbi/pubmed/out/pubmed_260101.dtd">
+<PubmedArticleSet>
+<PubmedArticle>
+<MedlineCitation Status="MEDLINE" Owner="NLM">
+<PMID Version="1">100007</PMID>
+<Article PubModel="Print">
+<Journal><JournalIssue CitedMedium="Print"><PubDate><Year>2026</Year></PubDate></JournalIssue><Title>Fixture Letters</Title></Journal>
+<ArticleTitle>New in the first update file.</ArticleTitle>
+<Abstract><AbstractText>Added after the baseline.</AbstractText></Abstract>
+<Language>eng</Language>
+</Article>
+</MedlineCitation>
+<PubmedData><ArticleIdList><ArticleId IdType="pubmed">100007</ArticleId></ArticleIdList></PubmedData>
+</PubmedArticle>
+<PubmedArticle>
+<MedlineCitation Status="MEDLINE" Owner="NLM">
+<PMID Version="2">100002</PMID>
+<Article PubModel="Print">
+<Journal><JournalIssue CitedMedium="Print"><PubDate><Year>2020</Year></PubDate></JournalIssue><Title>Fixture Letters</Title></Journal>
+<ArticleTitle>Pancreatic cancer and RAS signalling (corrected).</ArticleTitle>
+<Abstract><AbstractText>A corrected abstract, version two.</AbstractText></Abstract>
+<Language>eng</Language>
+</Article>
+</MedlineCitation>
+<PubmedData><ArticleIdList><ArticleId IdType="pubmed">100002</ArticleId></ArticleIdList></PubmedData>
+</PubmedArticle>
+<PubmedBookArticle>
+<BookDocument><PMID Version="1">5</PMID><Book><BookTitle>A book record the pilot skips</BookTitle></Book></BookDocument>
+</PubmedBookArticle>
+<DeleteCitation>
+<PMID Version="1">100006</PMID>
+<PMID Version="1">999999</PMID>
+</DeleteCitation>
+</PubmedArticleSet>

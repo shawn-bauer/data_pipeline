@@ -8,6 +8,11 @@ Header ``status`` is ``ok`` (with ``output_bytes`` and ``output_sha256``), ``qua
 ``reason``, ``message``, ``observed``) or ``config_error`` (the parser could not be loaded:
 an operator problem, not an input problem). The parser's own prints go to stderr: the guest
 moves the real stdout aside before the parser runs.
+
+``ok`` and ``quarantine`` headers also carry ``input_sha256``: the SHA-256 the guest computed
+over ``/sandbox/input`` before running the parser. The host compares it with its own digest
+of the file it mounted and refuses the result on a mismatch (the file changed between the
+host's hash and the container's read, or the wrong file was mounted).
 """
 
 from __future__ import annotations
@@ -17,6 +22,7 @@ import importlib
 import json
 import re
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any, BinaryIO
 
 MAGIC = b"KRASSBX1\n"
@@ -61,6 +67,10 @@ def decode_frame(data: bytes | bytearray) -> tuple[dict[str, Any], memoryview]:
         header = json.loads(data[start:end])  # the header slice only: small
     except ValueError as exc:
         raise FrameError("frame header is not JSON") from exc
+    except (
+        RecursionError
+    ) as exc:  # a deeply nested header (the slice is up to 64 KiB of "[")
+        raise FrameError("frame header is nested too deeply") from exc
     if not isinstance(header, dict) or not isinstance(header.get("status"), str):
         raise FrameError("frame header has no status")
     return header, memoryview(data)[end + 1 :]
@@ -86,3 +96,12 @@ def load_parser(ref: str) -> Callable[..., bytes]:
 
 def sha256_hex(data: bytes | memoryview) -> str:
     return hashlib.sha256(data).hexdigest()
+
+
+def sha256_file(path: Path, chunk_size: int = 1024 * 1024) -> str:
+    """SHA-256 of a file, streamed (the input can be hundreds of MiB)."""
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        while chunk := fh.read(chunk_size):
+            h.update(chunk)
+    return h.hexdigest()

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE PubmedArticleSet PUBLIC "-//NLM//DTD PubMedArticle, 1st January 2026//EN" "https://dtd.nlm.nih.gov/ncbi/pubmed/out/pubmed_260101.dtd">
+<PubmedArticleSet>
+<PubmedArticle>
+<MedlineCitation Status="MEDLINE" Owner="NLM">
+<PMID Version="2">100006</PMID>
+<Article PubModel="Print">
+<Journal><JournalIssue CitedMedium="Print"><PubDate><Year>2025</Year></PubDate></JournalIssue><Title>Fixture Letters</Title></Journal>
+<ArticleTitle>A record that was deleted and then published again.</ArticleTitle>
+<Abstract><AbstractText>Deleted by update file 3, re-published by update file 4.</AbstractText></Abstract>
+<Language>eng</Language>
+</Article>
+</MedlineCitation>
+<PubmedData><ArticleIdList><ArticleId IdType="pubmed">100006</ArticleId></ArticleIdList></PubmedData>
+</PubmedArticle>
+<DeleteCitation>
+<PMID Version="1">100005</PMID>
+</DeleteCitation>
+</PubmedArticleSet>

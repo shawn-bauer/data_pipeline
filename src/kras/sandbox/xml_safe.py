@@ -45,20 +45,39 @@ sandbox maps to a quarantine reason:
 * ``XmlMalformed``: not well-formed, undeclared entity reference, nesting too deep, a text
   node or attribute value over ``max_text_bytes``; code ``PARSER_ERROR``.
 
-Note for WU16 (PubMed and MeSH files): real PubMed baseline and update files begin with a
-``<!DOCTYPE PubmedArticleSet PUBLIC "..." "https://dtd.nlm.nih.gov/...">`` line, so they are
-refused today, deliberately. Do not relax this module's default. If the owner approves, the
-connector should add an explicit, tested allowance that accepts exactly one known public
-DOCTYPE (root name plus the exact PUBLIC and SYSTEM identifiers on a fixed list), with no
-internal subset (no ``[``), never fetches the DTD, and still refuses every entity declaration.
-Because undeclared entity references stay errors, files that rely on DTD-defined entities
-would need an explicit decision too. Until then, strip nothing and parse nothing with a DOCTYPE.
+Opt-in for NLM files (WU16, owner decision 2026-12-08, "PubMed/MeSH public DOCTYPE"). Real
+PubMed baseline and update files and the MeSH descriptor file begin with a ``<!DOCTYPE ...>``
+line that names an NLM DTD. The default stays strict: every DOCTYPE is refused. A caller that
+reads those files passes ``doctypes=NLM_DOCTYPES`` (or its own ``DoctypeId`` set) to
+``iterparse`` / ``parse`` / ``fromstring``. A DOCTYPE is then accepted only when ALL hold:
+
+* its root name and its exact PUBLIC and SYSTEM identifiers (``None`` where the file has none)
+  are one of the allowed ``DoctypeId`` entries (no pattern matching, no normalisation);
+* it has no internal subset (no ``[`` ... ``]``), so it cannot declare anything itself.
+
+Everything else is unchanged: the DTD is never fetched (parameter-entity parsing stays NEVER,
+the external-entity handler refuses), every entity or notation declaration is refused, and
+a second DOCTYPE is refused (the allowlist is consulted once per document).
+
+One expat behaviour needs a guard. In a document that has a DOCTYPE with an external DTD,
+expat does not treat an undeclared named entity reference (``&alpha;``) as an error, because
+the unread DTD might have declared it: it silently DROPS the reference (text and attribute
+values lose characters). Without a DOCTYPE the same input is an error. In allowlist mode this
+module therefore (a) scans the raw bytes for any named entity reference other than the five
+predefined ones and raises ``XmlMalformed`` (a conservative text scan, so it also trips on
+such text inside comments or CDATA, which fails loudly rather than corrupting silently),
+(b) installs a default handler that raises if expat reports a skipped entity, and (c) accepts
+only UTF-8 (a UTF-16 BOM or an ``encoding=`` other than UTF-8 is refused), so the scan in (a)
+sees ASCII as written. PubMed and MeSH files are UTF-8 and use numeric character references
+and the five predefined entities, so none of this triggers on them (see the WU16 notes in
+``kras.connectors.pubmed``).
 """
 
 from __future__ import annotations
 
-from collections.abc import Iterator, Sequence
-from typing import Protocol
+import re
+from collections.abc import Callable, Collection, Iterator, Sequence
+from typing import NamedTuple, Protocol
 from xml.etree.ElementTree import Element
 from xml.parsers import expat
 
@@ -70,6 +89,56 @@ CODE_REFUSED = "XML_DTD_REFUSED"
 CODE_MALFORMED = "PARSER_ERROR"
 
 Event = tuple[str, Element]
+_DoctypeHandler = Callable[[str, str | None, str | None, int], None]
+
+
+class DoctypeId(NamedTuple):
+    """A DOCTYPE as expat reports it: root element name and the exact external identifiers
+    (``None`` when the DOCTYPE has no PUBLIC or no SYSTEM identifier)."""
+
+    root: str
+    public: str | None
+    system: str | None
+
+
+def _pubmed_doctypes() -> frozenset[DoctypeId]:
+    # PubMed annotates every annual DTD revision with its own date (pubmed_YY0101.dtd).
+    # A new year needs one reviewed line here: an unknown id is refused, not guessed.
+    return frozenset(
+        DoctypeId(
+            "PubmedArticleSet",
+            f"-//NLM//DTD PubMedArticle, 1st January {year}//EN",
+            f"https://dtd.nlm.nih.gov/ncbi/pubmed/out/pubmed_{year % 100:02d}0101.dtd",
+        )
+        for year in range(2019, 2028)
+    )
+
+
+def _mesh_doctypes() -> frozenset[DoctypeId]:
+    # MeSH descriptor files use a SYSTEM-only DOCTYPE with a dated DTD name. UNVERIFIED
+    # against a real file (no download in WU16): the owner confirms before the first load.
+    return frozenset(
+        DoctypeId(
+            "DescriptorRecordSet",
+            None,
+            f"https://www.nlm.nih.gov/databases/dtd/nlmdescriptorrecordset_{year}0101.dtd",
+        )
+        for year in range(2024, 2028)
+    )
+
+
+# The fixed allowlist of known NLM DTDs (WU16 owner decision). Kept small on purpose:
+# PubMed article sets 2019-2027 and MeSH descriptor sets 2024-2027, nothing else.
+NLM_DOCTYPES: frozenset[DoctypeId] = _pubmed_doctypes() | _mesh_doctypes()
+
+_NAMED_ENTITY = re.compile(rb"&(?!(?:amp|lt|gt|quot|apos);)[A-Za-z_:][-A-Za-z0-9_.:]*;")
+# A reference that may continue in the next chunk: "&" alone (the chunk ended right after it)
+# or "&" and the name so far.
+_PARTIAL_REF = re.compile(rb"&(?:[A-Za-z_:][-A-Za-z0-9_.:]*)?$")
+# UTF-16 and UTF-32 starts, with or without a BOM (an XML document never starts with a NUL).
+_NON_UTF8_STARTS = (b"\xff\xfe", b"\xfe\xff", b"\x00\x00", b"\x00<", b"<\x00")
+_HEAD_BYTES = 4  # the encoding is judged on the first four bytes (XML Appendix F)
+_MAX_REF_NAME = 256
 
 
 class ByteSource(Protocol):
@@ -126,6 +195,7 @@ class _TreeBuilder:
         self._text: list[str] = []
         self._text_bytes = 0
         self._last: Element | None = None  # last closed child of the open element
+        self.guard: _EntityGuard | None = None  # set in allowlist mode only
 
     @staticmethod
     def _name(name: str) -> str:
@@ -195,6 +265,85 @@ def _refuse_doctype(
     raise DtdRefused(f"DOCTYPE declarations are refused (found DOCTYPE {name!r})")
 
 
+def _allowlisted_doctype(allowed: frozenset[DoctypeId]) -> _DoctypeHandler:
+    """DOCTYPE handler for the opt-in: accept one known NLM DOCTYPE without internal subset."""
+    seen = False
+
+    def handler(
+        name: str, sysid: str | None, pubid: str | None, has_internal_subset: int
+    ) -> None:
+        nonlocal seen
+        if seen:
+            raise DtdRefused("a second DOCTYPE declaration is refused")
+        seen = True
+        if has_internal_subset:
+            raise DtdRefused(
+                f"DOCTYPE {name!r} has an internal subset, which is always refused"
+            )
+        if DoctypeId(name, pubid, sysid) not in allowed:
+            raise DtdRefused(
+                f"DOCTYPE {name!r} is not on the allowlist of known NLM DTDs "
+                f"(public {pubid!r}, system {sysid!r})"
+            )
+
+    return handler
+
+
+class _EntityGuard:
+    """Raw-byte guard for allowlist mode: no named entity references, UTF-8 only (see the
+    module docstring: expat silently drops them when a DOCTYPE names an external DTD)."""
+
+    def __init__(self) -> None:
+        self._tail = b""
+        self._first = True
+
+    def check(self, chunk: bytes) -> None:
+        """Check one chunk. The first chunk must hold at least ``_HEAD_BYTES`` bytes unless it
+        is the whole document (``iterparse`` holds bytes back until then), so the encoding
+        check does not depend on the chunk size."""
+        if self._first:
+            self._first = False
+            if chunk.startswith(_NON_UTF8_STARTS):
+                raise XmlMalformed(
+                    "only UTF-8 is accepted for documents with a DOCTYPE"
+                )
+        data = self._tail + chunk
+        hit = _NAMED_ENTITY.search(data)
+        if hit:
+            raise XmlMalformed(
+                f"named entity reference {hit.group().decode('ascii', 'replace')!r} is not "
+                "defined (the DTD is never read; only the five predefined entities and "
+                "numeric references are accepted)"
+            )
+        partial = _PARTIAL_REF.search(data)
+        if partial is not None and len(partial.group()) > _MAX_REF_NAME:
+            # Cutting it to the last _MAX_REF_NAME bytes would drop its "&", and the rest of
+            # the name would never be recognised as a reference. No real name is this long.
+            raise XmlMalformed(
+                f"entity reference name longer than {_MAX_REF_NAME - 1} characters"
+            )
+        self._tail = partial.group() if partial else b""
+
+
+def _refuse_skipped_entity(data: str) -> None:
+    """Default handler (allowlist mode): expat reports a skipped entity as ``&name;``."""
+    if len(data) > 2 and data[0] == "&" and data[-1] == ";":  # noqa: PLR2004
+        raise XmlMalformed(
+            f"named entity reference {data[:64]!r} is not defined (the DTD is never read)"
+        )
+
+
+def _only_utf8(version: str, encoding: str | None, standalone: int) -> None:
+    del version, standalone
+    if encoding is not None and encoding.lower().replace("_", "-") not in (
+        "utf-8",
+        "utf8",
+    ):
+        raise XmlMalformed(
+            f"only UTF-8 is accepted for documents with a DOCTYPE, not {encoding!r}"
+        )
+
+
 def _refuse_entity_decl(name: str, *_rest: object) -> None:
     raise DtdRefused(f"entity declarations are refused (found entity {name!r})")
 
@@ -211,8 +360,10 @@ def _build_expat(
     max_depth: int,
     max_text_bytes: int = DEFAULT_MAX_TEXT_BYTES,
     detach_depth: int | None = None,
+    doctypes: Collection[DoctypeId] | None = None,
 ) -> tuple[_TreeBuilder, expat.XMLParserType]:
-    """An expat parser wired to a tree builder with every DTD feature refused."""
+    """An expat parser wired to a tree builder with every DTD feature refused. With
+    ``doctypes`` (opt-in) exactly those DOCTYPEs are accepted; see the module docstring."""
     builder = _TreeBuilder(max_depth, max_text_bytes, detach_depth)
     parser = expat.ParserCreate(namespace_separator="}")
     parser.buffer_text = True
@@ -220,7 +371,13 @@ def _build_expat(
     parser.StartElementHandler = builder.start
     parser.EndElementHandler = builder.end
     parser.CharacterDataHandler = builder.data
-    parser.StartDoctypeDeclHandler = _refuse_doctype
+    if doctypes is None:
+        parser.StartDoctypeDeclHandler = _refuse_doctype
+    else:
+        parser.StartDoctypeDeclHandler = _allowlisted_doctype(frozenset(doctypes))
+        parser.DefaultHandler = _refuse_skipped_entity
+        parser.XmlDeclHandler = _only_utf8
+        builder.guard = _EntityGuard()
     parser.EntityDeclHandler = _refuse_entity_decl
     parser.NotationDeclHandler = _refuse_notation_decl
     parser.ExternalEntityRefHandler = _refuse_external_entity
@@ -229,9 +386,18 @@ def _build_expat(
     return builder, parser
 
 
-def _feed(parser: expat.XMLParserType, data: bytes | str, final: bool) -> None:
+def _feed(
+    parser: expat.XMLParserType,
+    data: bytes | str,
+    final: bool,
+    guard: _EntityGuard | None = None,
+) -> None:
     try:
         parser.Parse(data, final)
+        # After expat has seen the chunk, so a refused DOCTYPE or declaration is reported as
+        # such first; the guard only has to catch what expat lets through.
+        if guard is not None:
+            guard.check(data.encode("utf-8") if isinstance(data, str) else data)
     except expat.ExpatError as exc:
         raise XmlMalformed(f"not well-formed XML: {exc}") from exc
 
@@ -245,10 +411,12 @@ def iterparse(
     max_depth: int = DEFAULT_MAX_DEPTH,
     max_text_bytes: int = DEFAULT_MAX_TEXT_BYTES,
     detach_depth: int | None = None,
+    doctypes: Collection[DoctypeId] | None = None,
 ) -> Iterator[Event]:
     """Parse a binary stream incrementally, yielding ``(event, element)`` pairs.
 
-    A DOCTYPE anywhere raises ``DtdRefused`` before the rest of the stream is read.
+    A DOCTYPE anywhere raises ``DtdRefused`` before the rest of the stream is read, unless the
+    caller opted in with ``doctypes`` (exact known NLM DOCTYPEs only, see the module docstring).
     ``events`` is any non-empty subset of ``"start"`` and ``"end"``. At ``"start"`` the element has
     attributes but no text or children yet; at ``"end"`` it is complete (its tail is not).
     ``detach_depth`` (see the module docstring) removes completed elements at that depth from
@@ -261,7 +429,7 @@ def iterparse(
         )
     if chunk_size < 1:
         raise ValueError("chunk_size must be positive")
-    builder, parser = _build_expat(max_depth, max_text_bytes, detach_depth)
+    builder, parser = _build_expat(max_depth, max_text_bytes, detach_depth, doctypes)
 
     def drain() -> Iterator[Event]:
         queued, builder.events = builder.events, []
@@ -269,15 +437,23 @@ def iterparse(
             if event[0] in wanted:
                 yield event
 
+    # Allowlist mode judges the encoding on the first bytes: hold them back until there are
+    # enough (or the stream ends), so a one-byte chunk size cannot slip UTF-16 past the guard.
+    held: bytes | None = b"" if builder.guard is not None else None
     while True:
         chunk = source.read(chunk_size)
         if not isinstance(chunk, bytes | bytearray | memoryview):
             raise TypeError("source must be a binary stream (read() must return bytes)")
+        if held is not None:
+            held += bytes(chunk)
+            if chunk and len(held) < _HEAD_BYTES:
+                continue
+            chunk, held = held, None
         if not chunk:
             _feed(parser, b"", True)
             yield from drain()
             return
-        _feed(parser, bytes(chunk), False)
+        _feed(parser, bytes(chunk), False, builder.guard)
         yield from drain()
 
 
@@ -288,6 +464,7 @@ def parse(
     chunk_size: int = DEFAULT_CHUNK_SIZE,
     max_depth: int = DEFAULT_MAX_DEPTH,
     max_text_bytes: int = DEFAULT_MAX_TEXT_BYTES,
+    doctypes: Collection[DoctypeId] | None = None,
 ) -> Element:
     """Parse a whole binary stream and return the root element."""
     root: Element | None = None
@@ -297,6 +474,7 @@ def parse(
         chunk_size=chunk_size,
         max_depth=max_depth,
         max_text_bytes=max_text_bytes,
+        doctypes=doctypes,
     ):
         if root is None:
             root = elem
@@ -311,10 +489,11 @@ def fromstring(
     *,
     max_depth: int = DEFAULT_MAX_DEPTH,
     max_text_bytes: int = DEFAULT_MAX_TEXT_BYTES,
+    doctypes: Collection[DoctypeId] | None = None,
 ) -> Element:
     """Parse a document held in memory (``str`` is encoded as UTF-8) and return its root."""
-    builder, parser = _build_expat(max_depth, max_text_bytes)
-    _feed(parser, data, False)
+    builder, parser = _build_expat(max_depth, max_text_bytes, None, doctypes)
+    _feed(parser, data, False, builder.guard)
     _feed(parser, b"", True)
     if builder.root is None:
         raise XmlMalformed("no root element")
@@ -325,7 +504,9 @@ __all__ = [
     "CODE_MALFORMED",
     "CODE_REFUSED",
     "DEFAULT_MAX_TEXT_BYTES",
+    "NLM_DOCTYPES",
     "ByteSource",
+    "DoctypeId",
     "DtdRefused",
     "ExternalEntityRefused",
     "XmlError",

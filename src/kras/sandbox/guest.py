@@ -17,13 +17,14 @@ import argparse
 import json
 import os
 import sys
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any, NoReturn
 
 from kras.sandbox.limits import LimitExceeded, ParserInput, SandboxLimits
 from kras.sandbox.protocol import (
     load_parser,
+    sha256_file,
     sha256_hex,
     validate_parser_ref,
     write_frame,
@@ -59,6 +60,21 @@ def run_guest(
         return _config_error(
             f"cannot load parser {parser_ref}: {type(exc).__name__}: {exc}"
         )
+    try:
+        # Hashed before the parser (and any untrusted code path) touches the input; the host
+        # compares this with its own digest of the file it mounted (integrity of the mount).
+        input_digest = sha256_file(input_path)
+    except OSError as exc:
+        return _config_error(f"cannot read input {input_path}: {exc}")
+    header, payload = _run_parser(parser, input_path, limits)
+    if header["status"] != "config_error":
+        header["input_sha256"] = input_digest
+    return header, payload
+
+
+def _run_parser(
+    parser: Callable[..., bytes], input_path: Path, limits: SandboxLimits
+) -> tuple[dict[str, Any], bytes]:
     try:
         inp = ParserInput(input_path, limits)
     except OSError as exc:

@@ -1,0 +1,10 @@
+File,Article Citation,Accession ID,Last Updated (YYYY-MM-DD HH:MM:SS),PMID,License,Retracted
+oa_package/00/01/PMC9000001.tar.gz,Synth J Oncol. 2021 Mar; 12(3),PMC9000001,2026-11-20 10:00:00,PMID:100001,CC BY-NC,no
+oa_package/00/02/PMC9000002.tar.gz,Fixture Lett. 2019,PMC9000002,2026-11-20 10:01:00,PMID:100002,CC BY-NC-ND,no
+oa_package/00/03/PMC9000003.tar.gz,Fixture Lett. 2022,PMC9000003,2026-11-20 10:02:00,PMID:100003,NO-CC CODE,no
+oa_package/00/04/PMC9000004.tar.gz,Fixture Res. 2024,PMC9000004,2026-11-20 10:03:00,,CC0,no
+oa_package/00/05/PMC9000005.tar.gz,Fixture Res. 2023,PMC9000005,2026-11-20 10:04:00,PMID:100008,cc-by,yes
+oa_package/00/06/PMC9000006.tar.gz,Fixture Res. 2023,PMC9000006,2026-11-20 10:05:00,PMID:100009,,no
+oa_package/00/07/PMC9000007.tar.gz,Fixture Res. 2022,PMC9000007,2026-11-20 10:06:00,PMID:100010,CC BY-SA 4.0,no
+oa_package/00/08/PMC9000008.tar.gz,Fixture Res. 2022,PMC9000008,2026-11-20 10:07:00,PMID:100011,Publisher custom terms,no
+oa_package/00/09/not-a-pmcid.tar.gz,Broken row,PMCX,2026-11-20 10:08:00,,CC BY,no

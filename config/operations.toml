@@ -1,3 +1,7 @@
 [operations]
 full_reextraction_min_interval_months = 3
 full_reindex_chunk_fraction = "0.20"
+# Bulk storage on the owner's NAS share (decision 2026-12-05). Public literature only.
+# The fetch layer refuses to download unless the share is really mounted at this location.
+raw_download_path = "/Volumes/home/pipeline_storage/raw"
+archive_path = "/Volumes/home/pipeline_storage/archive"

@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE PubmedArticleSet PUBLIC "-//NLM//DTD PubMedArticle, 1st January 2026//EN" "https://dtd.nlm.nih.gov/ncbi/pubmed/out/pubmed_260101.dtd">
+<PubmedArticleSet>
+<PubmedArticle>
+<MedlineCitation Status="MEDLINE" Owner="NLM">
+<PMID Version="1">100001</PMID>
+<Article PubModel="Print-Electronic">
+<Journal>
+<ISSN IssnType="Electronic">1234-5678</ISSN>
+<JournalIssue CitedMedium="Internet"><Volume>12</Volume><Issue>3</Issue><PubDate><Year>2021</Year><Month>Mar</Month></PubDate></JournalIssue>
+<Title>Synthetic Journal of Oncology</Title>
+</Journal>
+<ArticleTitle>Covalent inhibition of <i>KRAS</i> G12C in non-small-cell lung cancer: a synthetic fixture record.</ArticleTitle>
+<Abstract>
+<AbstractText Label="BACKGROUND" NlmCategory="BACKGROUND">Mutant <i>KRAS</i> drives about 13% of lung adenocarcinomas &amp; other tumours.</AbstractText>
+<AbstractText Label="METHODS" NlmCategory="METHODS">Cells were treated with an inhibitor (IC<sub>50</sub> &lt; 10 nM) for 72 h; &#955;-phage controls were included.</AbstractText>
+<AbstractText Label="RESULTS" NlmCategory="RESULTS">Tumour volume fell by 45% (p &lt; 0.01). Zellen wurden über Nacht kultiviert (naïve, β-actin normalised).</AbstractText>
+<CopyrightInformation>Synthetic fixture; no real copyright.</CopyrightInformation>
+</Abstract>
+<Language>eng</Language>
+<PublicationTypeList><PublicationType UI="D016428">Journal Article</PublicationType></PublicationTypeList>
+<ArticleDate DateType="Electronic"><Year>2021</Year><Month>01</Month><Day>15</Day></ArticleDate>
+</Article>
+<MeshHeadingList>
+<MeshHeading><DescriptorName UI="D009369" MajorTopicYN="Y">Neoplasms</DescriptorName></MeshHeading>
+<MeshHeading><DescriptorName UI="D002289" MajorTopicYN="N">Carcinoma, Non-Small-Cell Lung</DescriptorName><QualifierName UI="Q000378" MajorTopicYN="N">metabolism</QualifierName></MeshHeading>
+</MeshHeadingList>
+<SupplMeshList><SupplMeshName Type="Protocol" UI="C000000001">Synthetic supplementary concept</SupplMeshName></SupplMeshList>
+</MedlineCitation>
+<PubmedData>
+<History><PubMedPubDate PubStatus="received"><Year>2020</Year><Month>10</Month><Day>1</Day></PubMedPubDate></History>
+<PublicationStatus>ppublish</PublicationStatus>
+<ArticleIdList>
+<ArticleId IdType="pubmed">100001</ArticleId>
+<ArticleId IdType="doi">10.0000/fixture.100001</ArticleId>
+<ArticleId IdType="pmc">PMC9000001</ArticleId>
+</ArticleIdList>
+</PubmedData>
+</PubmedArticle>
+<PubmedArticle>
+<MedlineCitation Status="MEDLINE" Owner="NLM">
+<PMID Version="1">100002</PMID>
+<Article PubModel="Print">
+<Journal>
+<JournalIssue CitedMedium="Print"><PubDate><MedlineDate>2019 Dec-2020 Jan</MedlineDate></PubDate></JournalIssue>
+<Title>Fixture Letters</Title>
+</Journal>
+<ArticleTitle>Pancreatic cancer and RAS signalling.</ArticleTitle>
+<Abstract>
+<AbstractText>An unstructured abstract with no labels, mentioning K-Ras once.</AbstractText>
+</Abstract>
+<Language>eng</Language>
+<PublicationTypeList><PublicationType UI="D016428">Journal Article</PublicationType><PublicationType UI="D016454">Review</PublicationType></PublicationTypeList>
+</Article>
+<MeshHeadingList>
+<MeshHeading><DescriptorName UI="D009369" MajorTopicYN="N">Neoplasms</DescriptorName></MeshHeading>
+</MeshHeadingList>
+</MedlineCitation>
+<PubmedData>
+<ArticleIdList>
+<ArticleId IdType="pubmed">100002</ArticleId>
+<ArticleId IdType="pmc">PMC9000002</ArticleId>
+</ArticleIdList>
+</PubmedData>
+</PubmedArticle>
+<PubmedArticle>
+<MedlineCitation Status="PubMed-not-MEDLINE" Owner="NLM">
+<PMID Version="1">100003</PMID>
+<Article PubModel="Print">
+<Journal><JournalIssue CitedMedium="Print"><PubDate><Year>2022</Year></PubDate></JournalIssue><Title>Fixture Letters</Title></Journal>
+<ArticleTitle>A commentary with a title and no abstract.</ArticleTitle>
+<Language>eng</Language>
+<PublicationTypeList><PublicationType UI="D016420">Comment</PublicationType></PublicationTypeList>
+</Article>
+</MedlineCitation>
+<PubmedData>
+<ArticleIdList>
+<ArticleId IdType="pubmed">100003</ArticleId>
+<ArticleId IdType="pmc">PMC9000003</ArticleId>
+</ArticleIdList>
+</PubmedData>
+</PubmedArticle>
+<PubmedArticle>
+<MedlineCitation Status="PubMed-not-MEDLINE" Owner="NLM">
+<PMID Version="1">100004</PMID>
+<Article PubModel="Print">
+<Journal><JournalIssue CitedMedium="Print"><PubDate><Year>2018</Year></PubDate></JournalIssue><Title>Fixture Letters</Title></Journal>
+<ArticleTitle></ArticleTitle>
+<Language>eng</Language>
+</Article>
+</MedlineCitation>
+<PubmedData><ArticleIdList><ArticleId IdType="pubmed">100004</ArticleId></ArticleIdList></PubmedData>
+</PubmedArticle>
+</PubmedArticleSet>

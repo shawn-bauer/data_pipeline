@@ -129,6 +129,22 @@ phase = "P1"
 source = "marker"
 
 [[key]]
+key = "operations.raw_download_path"
+anchor = "Step 1 — Bronze: store the original :: \"every file is saved exactly as received\""
+default = "/Volumes/home/pipeline_storage/raw"
+phase = "P0"
+source = "prose"
+note = "Owner decision 2026-12-05 (spec.md, 'Bulk storage on the network share'): raw source downloads go to the NAS share. design.md does not name the path, so the anchor is the Bronze step this storage feeds. WU16 refuses to download unless the share is mounted."
+
+[[key]]
+key = "operations.archive_path"
+anchor = "Step 1 — Bronze: store the original :: \"every file is saved exactly as received\""
+default = "/Volumes/home/pipeline_storage/archive"
+phase = "P0"
+source = "prose"
+note = "Owner decision 2026-12-05 (spec.md, 'Bulk storage on the network share'): archives (manifest snapshots, Postgres dumps, old Bronze exports) go to the NAS share."
+
+[[key]]
 key = "selection.cost_model_sample_size"
 anchor = "AC-10.1.3 :: \"a sample of 200 selected documents\""
 default = "200"

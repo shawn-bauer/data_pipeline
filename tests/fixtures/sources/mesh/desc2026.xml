@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<!DOCTYPE DescriptorRecordSet SYSTEM "https://www.nlm.nih.gov/databases/dtd/nlmdescriptorrecordset_20260101.dtd">
+<DescriptorRecordSet LanguageCode="eng">
+<DescriptorRecord DescriptorClass="1">
+<DescriptorUI>D000001</DescriptorUI>
+<DescriptorName><String>Calcimycin</String></DescriptorName>
+<DateCreated><Year>1999</Year><Month>01</Month><Day>01</Day></DateCreated>
+<TreeNumberList><TreeNumber>D03.633.100.221.173</TreeNumber></TreeNumberList>
+<ConceptList><Concept PreferredConceptYN="Y"><ConceptUI>M0000001</ConceptUI><ConceptName><String>Calcimycin</String></ConceptName>
+<TermList><Term ConceptPreferredTermYN="Y"><TermUI>T000002</TermUI><String>Calcimycin</String></Term><Term><TermUI>T000001</TermUI><String>A-23187 &amp; relatives</String></Term></TermList></Concept></ConceptList>
+</DescriptorRecord>
+<DescriptorRecord DescriptorClass="1">
+<DescriptorUI>D002289</DescriptorUI>
+<DescriptorName><String>Carcinoma, Non-Small-Cell Lung</String></DescriptorName>
+<TreeNumberList><TreeNumber>C04.557.470.200.025.390</TreeNumber><TreeNumber>C08.381.540.140</TreeNumber></TreeNumberList>
+</DescriptorRecord>
+<DescriptorRecord DescriptorClass="1">
+<DescriptorUI>D009369</DescriptorUI>
+<DescriptorName><String>Neoplasms</String></DescriptorName>
+<TreeNumberList><TreeNumber>C04</TreeNumber></TreeNumberList>
+</DescriptorRecord>
+</DescriptorRecordSet>

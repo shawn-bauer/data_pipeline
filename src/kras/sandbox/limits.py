@@ -20,6 +20,28 @@ reader's buffer: 8 KiB on Python 3.11 (the sandbox image), 128 KiB on 3.12 and l
 negligible next to ``ratio_grace_bytes``; a unit test (``test_gzip_read_ahead_stays_within_
 the_bound_documented_in_limits``) measures the stdlib reader against the larger figure.
 
+Nested archives (WU16, PMC OA ``.tar.gz`` packages and anything inside them): the limits above
+bound only the OUTER layer, unless every further layer a parser opens is routed through this
+module too. A parser must therefore never call ``gzip.open``, ``tarfile.open(name)`` or
+``zipfile.ZipFile`` on a file or member itself. The supported ways, all sharing the one
+absolute budget of the ``ParserInput`` (a decompression bomb hidden at any depth is charged
+against the same ``max_decompressed_bytes``):
+
+* ``tar_members()``: streams the regular-file members of a ``.tar`` / ``.tar.gz`` input (the
+  outer gzip layer is already bounded by ``open()``), enforcing the member count, the declared
+  total size and safe member names. Member streams are slices of the already-charged outer
+  stream, so they are not charged a second time.
+* ``gunzip(stream)``: a gzip layer INSIDE something else (a gzipped tar member, an archive
+  member). Output is charged to the shared budget and checked against the ratio limit using
+  the compressed bytes actually read.
+* ``limited(stream)``: any other binary stream that produces decompressed data (for example a
+  decompressor from another format); every read is charged to the shared budget. Do not wrap a
+  stream that is already charged (a tar member of a gzip tar), or its bytes count twice.
+
+Nesting depth is bounded by the caller: the wrappers do not recurse by themselves, and a
+parser opens at most as many layers as its code asks for; the shared budget bounds the total
+whatever the depth.
+
 Memory accounting for WU16: the container's ``memory_bytes`` has to hold the parser's working
 set plus its output (``max_output_bytes``, 256 MiB by default) once; the guest writes the
 frame header and the output separately, so the output is not copied into a second buffer.
@@ -29,8 +51,9 @@ from __future__ import annotations
 
 import gzip
 import io
+import tarfile
 import zipfile
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterator, Mapping
 from dataclasses import asdict, dataclass, fields
 from pathlib import Path
 from types import TracebackType
@@ -143,7 +166,7 @@ class _LimitedRaw(io.RawIOBase):
         self,
         source: IO[bytes],
         budget: _Budget,
-        compressed_bytes: Callable[[], int],
+        compressed_bytes: Callable[[], int] | None,
         on_close: Callable[[], None] | None = None,
     ) -> None:
         super().__init__()
@@ -172,7 +195,7 @@ class _LimitedRaw(io.RawIOBase):
 
     def _check_ratio(self) -> None:
         limits = self._budget.limits
-        if self._out <= limits.ratio_grace_bytes:
+        if self._compressed_bytes is None or self._out <= limits.ratio_grace_bytes:
             return
         compressed = max(self._compressed_bytes(), 1)
         if self._out > limits.max_decompression_ratio * compressed:
@@ -335,6 +358,81 @@ class ParserInput:
         packed = max(info.compress_size, 1)
         limited = _LimitedRaw(member, self._budget, lambda: packed)
         return self._track(io.BufferedReader(limited, buffer_size=READ_CHUNK))
+
+    # -- nested layers (see the module docstring) -------------------------------------------
+
+    # traces: AC-2.5.3
+    def limited(
+        self,
+        stream: IO[bytes],
+        *,
+        compressed_bytes: Callable[[], int] | None = None,
+    ) -> io.BufferedReader:
+        """Bounded view of a binary stream that yields decompressed data.
+
+        Every read is capped at 64 KiB and charged to this input's shared budget. If
+        ``compressed_bytes`` (a callable returning the compressed bytes consumed so far) is
+        given, the compression-ratio limit applies as well. Closing the view closes ``stream``.
+        """
+        raw = _LimitedRaw(stream, self._budget, compressed_bytes)
+        return self._track(io.BufferedReader(raw, buffer_size=READ_CHUNK))
+
+    # traces: AC-2.5.3
+    def gunzip(self, stream: IO[bytes]) -> io.BufferedReader:
+        """Bounded decompression of a gzip layer nested inside another stream or member."""
+        counting = _CountingReader(stream)
+        gz = gzip.GzipFile(fileobj=counting, mode="rb")  # type: ignore[call-overload]
+        return self.limited(gz, compressed_bytes=lambda: counting.count)
+
+    # traces: AC-2.5.3
+    def tar_members(self) -> Iterator[tuple[str, int, IO[bytes]]]:
+        """Stream the regular files of a plain or gzip ``tar`` input as ``(name, size, stream)``.
+
+        Nothing is extracted to disk. Refused with ``DecompressionLimitExceeded``: more than
+        ``max_archive_members`` entries, or declared sizes adding up past
+        ``max_decompressed_bytes``. Refused with ``ValueError``: a member name that is absolute,
+        has a ``..`` segment or contains a NUL (names are labels here, never paths, but a parser
+        that later joins one to a directory must not be handed such a name). Links, devices and
+        directories are skipped. Each member stream must be read (or abandoned) before asking
+        for the next member; its bytes are already charged by the outer stream.
+        """
+        if self.kind == "zip":
+            raise ValueError("zip archive: use members() and open_member()")
+        outer = self.open()
+        count = 0
+        declared = 0
+        try:
+            with tarfile.open(fileobj=outer, mode="r|") as tar:
+                for info in tar:
+                    count += 1
+                    if count > self.limits.max_archive_members:
+                        raise DecompressionLimitExceeded(
+                            f"archive member count over max_archive_members="
+                            f"{self.limits.max_archive_members}",
+                            observed={"archive_members": count},
+                        )
+                    if not info.isfile():
+                        continue
+                    declared += info.size
+                    if declared > self.limits.max_decompressed_bytes:
+                        raise DecompressionLimitExceeded(
+                            f"declared uncompressed size over max_decompressed_bytes="
+                            f"{self.limits.max_decompressed_bytes}",
+                            observed={"decompressed_bytes": declared},
+                        )
+                    name = info.name
+                    if (
+                        not name
+                        or "\x00" in name
+                        or name.startswith("/")
+                        or ".." in name.split("/")
+                    ):
+                        raise ValueError(f"unsafe archive member name: {name[:80]!r}")
+                    member = tar.extractfile(info)
+                    if member is not None:
+                        yield name, info.size, member
+        finally:
+            outer.close()
 
     def _track(self, stream: io.BufferedReader) -> io.BufferedReader:
         self._open.append(stream)

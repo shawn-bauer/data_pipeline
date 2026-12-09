@@ -379,7 +379,26 @@ _IDENT_RE = re.compile(r"[a-z][a-z0-9_]*")
 _PERMISSION_RE = _IDENT_RE  # shape only; the closed vocabulary is WU2's
 _ROLE_NAME_RE = re.compile(r"\S(?:.{0,62}\S)?")
 _LICENSE_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._+-]{0,63}")
+# The license classes an allowlist may name: what ``kras.connectors.license_gate`` can produce
+# and the owner may allow (the CC classes) plus ``pubmed-abstract`` (assigned by the PubMed
+# connector). The sentinels ``MISSING`` and ``UNKNOWN`` and the refusal class ``NO-CC`` are
+# deliberately absent: naming one would import documents with no usable license. A test keeps
+# this tuple equal to the gate's own set.
+ALLOWLISTABLE_LICENSE_CLASSES: tuple[str, ...] = (
+    "CC0",
+    "CC-BY",
+    "CC-BY-SA",
+    "CC-BY-NC",
+    "CC-BY-NC-SA",
+    "CC-BY-ND",
+    "CC-BY-NC-ND",
+    "pubmed-abstract",
+)
 _FILENAME_RE = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]*\.toml")
+
+# An absolute path with no "." or ".." segment and no trailing slash (storage locations, D-6
+# "operations"). Control characters are already refused by Str.
+_ABS_PATH_RE = re.compile(r"/(?:(?!\.\.?(?:/|$))[^/]+/)*(?!\.\.?$)[^/]+")
 
 _FRACTION = Dec(min=_D(0), max=_D(1))
 _MONEY = Dec(min=_D(0))
@@ -491,7 +510,9 @@ SCHEMA = Table(
         "selection": Table(
             {
                 "date_window_start_year": Int(min=1900, max=2200),
-                "license_allowlist": ListOf(Str(_LICENSE_RE), min_len=1, unique=True),
+                "license_allowlist": ListOf(
+                    Choice(ALLOWLISTABLE_LICENSE_CLASSES), min_len=1, unique=True
+                ),
                 "pilot_compounds": ListOf(
                     Table({"name": Str(max_len=200), "kras_mechanism": Bool()}),
                     unique_by="name",
@@ -619,6 +640,11 @@ SCHEMA = Table(
             {
                 "full_reextraction_min_interval_months": Int(min=1),
                 "full_reindex_chunk_fraction": _FRACTION,
+                # WU16, owner decision 2026-12-05: bulk storage on the NAS share. Raw source
+                # downloads and archives are config, not hard-coded; the fetch layer refuses to
+                # write unless the share is mounted (kras.connectors.fetch).
+                "raw_download_path": Str(_ABS_PATH_RE, max_len=1024),
+                "archive_path": Str(_ABS_PATH_RE, max_len=1024),
             }
         ),
     }

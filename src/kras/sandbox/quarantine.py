@@ -21,6 +21,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -74,7 +75,7 @@ class QuarantineRecord:
             "stage": self.stage,
             "run_id": self.run_id,
             "reason": self.reason.value,
-            "message": truncate(self.message),
+            "message": clean_text(self.message),
             "limits": dict(self.limits),
             "observed": dict(self.observed),
             "input_bytes": self.input_bytes,
@@ -88,6 +89,24 @@ def truncate(message: str, limit: int = MAX_MESSAGE_CHARS) -> str:
     if len(message) > limit:
         return message[:limit] + "...[truncated]"
     return message
+
+
+_CONTROL = re.compile(r"[\x00-\x1f\x7f]")
+
+
+def escape_control(text: str) -> str:
+    """Replace every control character (U+0000-U+001F, U+007F) with a visible ``\\xNN`` escape.
+
+    Text that echoes attacker-controlled content (stderr, parser exception messages, item
+    ids derived from remote data) must not be able to forge log lines or hide output with
+    newlines, carriage returns or terminal escapes. A literal backslash is left alone.
+    """
+    return _CONTROL.sub(lambda m: f"\\x{ord(m.group()):02x}", text)
+
+
+def clean_text(text: str, limit: int = MAX_MESSAGE_CHARS) -> str:
+    """Escape control characters, then cap the length: the form used for host-side messages."""
+    return truncate(escape_control(text), limit)
 
 
 def quarantine_key(stage: str, run_id: str, item_id: str) -> str:

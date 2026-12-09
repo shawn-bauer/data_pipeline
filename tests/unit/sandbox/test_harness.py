@@ -48,12 +48,18 @@ def outcome(
     return DockerOutcome(rc, stdout, truncated, timed_out, stderr)
 
 
-def ok_frame(payload: bytes) -> bytes:
+# SHA-256 of the content of the ``input_file`` fixture below: the guest reports it in every
+# ok and quarantine frame and the host compares it with its own hash of the mounted file.
+INPUT_SHA256 = sha256_hex(b"<a/>")
+
+
+def ok_frame(payload: bytes, input_sha256: str = INPUT_SHA256) -> bytes:
     return encode_frame(
         {
             "status": "ok",
             "output_bytes": len(payload),
             "output_sha256": sha256_hex(payload),
+            "input_sha256": input_sha256,
         },
         payload,
     )
@@ -313,8 +319,10 @@ def test_oversize_input_is_quarantined_without_starting_a_container(
 # traces: AC-2.5.3
 def test_input_at_the_size_limit_runs(tmp_path: Path, clock: TickClock) -> None:
     edge = tmp_path / "edge.bin"
-    edge.write_bytes(b"z" * 1000)
-    sbx, _ = sandbox(FakeDocker(outcome(ok_frame(b"y"))), clock)
+    edge.write_bytes(b"<a/>" + b"z" * 996)
+    sbx, _ = sandbox(
+        FakeDocker(outcome(ok_frame(b"y", sha256_hex(edge.read_bytes())))), clock
+    )
     assert run(sbx, edge).ok
 
 
@@ -325,6 +333,7 @@ def test_quarantine_record_has_reason_item_limits_observed_and_injected_timestam
     frame = encode_frame(
         {
             "status": "quarantine",
+            "input_sha256": INPUT_SHA256,
             "reason": "DECOMPRESSION_LIMIT",
             "message": "ratio too high",
             "observed": {
@@ -466,6 +475,7 @@ def test_ok_frame_with_right_hash_but_wrong_output_size_is_not_trusted(
             "status": "ok",
             "output_bytes": len(payload) + 1,
             "output_sha256": sha256_hex(payload),
+            "input_sha256": INPUT_SHA256,
         },
         payload,
     )
@@ -502,7 +512,14 @@ def test_image_reference_that_is_not_a_sha256_id_is_left_out(
 def test_unknown_reason_from_the_container_becomes_parser_error(
     input_file: Path, clock: TickClock
 ) -> None:
-    frame = encode_frame({"status": "quarantine", "reason": "WHATEVER", "message": "m"})
+    frame = encode_frame(
+        {
+            "status": "quarantine",
+            "reason": "WHATEVER",
+            "message": "m",
+            "input_sha256": INPUT_SHA256,
+        }
+    )
     sbx, _ = sandbox(FakeDocker(outcome(frame)), clock)
     result = run(sbx, input_file)
     assert result.quarantine is not None

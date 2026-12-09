@@ -39,7 +39,6 @@ by the wall clock).
 
 from __future__ import annotations
 
-import hashlib
 import json
 import logging
 import re
@@ -60,6 +59,7 @@ from kras.sandbox.protocol import (
     HEADER_SLACK,
     FrameError,
     decode_frame,
+    sha256_file,
     sha256_hex,
     validate_parser_ref,
 )
@@ -67,7 +67,7 @@ from kras.sandbox.quarantine import (
     QuarantineReason,
     QuarantineRecord,
     Scalar,
-    truncate,
+    clean_text,
     write_quarantine,
 )
 
@@ -97,6 +97,12 @@ _BAD_PATH_CHARS = re.compile(r'[,:"\n\r]')
 
 class SandboxUnavailable(RuntimeError):
     """The sandbox itself could not run (no Docker, missing image, create failed)."""
+
+
+class SandboxIntegrityError(SandboxUnavailable):
+    """The container read different bytes than the host hashed (or reported no hash at all):
+    the file changed in between, the wrong file was mounted, or the image is stale. The result
+    is not trusted and nothing is quarantined (the input is not proven to be at fault)."""
 
 
 class SandboxConfigError(RuntimeError):
@@ -286,6 +292,9 @@ class SandboxResult:
     elapsed_ms: int
     # ``sha256:...`` of the image that ran; None if it could not be read
     image_id: str | None = None
+    # hex SHA-256 of the input file as the host hashed it before the run (the container's own
+    # hash matched it, or the run would have raised); lets a caller bind the output to a file
+    input_sha256: str | None = None
 
     @property
     def ok(self) -> bool:
@@ -346,7 +355,7 @@ class DockerSandbox:
                 item_id=item_id, run_id=run_id, stage=stage,
                 started=started, size=size, digest=None,
             )  # fmt: skip
-        digest = _sha256_file(path)
+        digest = sha256_file(path)
         name = f"kras-sbx-{self._new_id()}"
         if not _CONTAINER_ID.fullmatch(name):
             raise ValueError(f"unsafe container name {name!r}")
@@ -355,13 +364,13 @@ class DockerSandbox:
             limits=self.limits, code_dir=self._code_dir,
         )  # fmt: skip
         try:
-            verdict = self._execute(name, args)
+            verdict = self._execute(name, args, digest)
         finally:
             self._remove(name)
         if verdict.reason is None:
             return SandboxResult(
                 item_id, verdict.output, None, None, self._elapsed(started),
-                verdict.image_id,
+                verdict.image_id, digest,
             )  # fmt: skip
         return self._quarantined(
             verdict.reason, verdict.message, verdict.observed,
@@ -371,7 +380,7 @@ class DockerSandbox:
 
     # -- internals ---------------------------------------------------------------------------
 
-    def _execute(self, name: str, create: list[str]) -> _Verdict:
+    def _execute(self, name: str, create: list[str], input_sha256: str) -> _Verdict:
         made = self._manage(create)
         if made.returncode != 0:
             raise SandboxUnavailable(f"docker create failed: {_text(made.stderr_tail)}")
@@ -411,7 +420,7 @@ class DockerSandbox:
                 f"parser killed for exceeding cpu_seconds={self.limits.cpu_seconds}",
                 image_id=image_id,
             )
-        return self._from_frame(run, exit_code, state, image_id)
+        return self._from_frame(run, exit_code, state, image_id, input_sha256)
 
     def _from_frame(
         self,
@@ -419,6 +428,7 @@ class DockerSandbox:
         exit_code: object,
         state: dict[str, Any],
         image_id: str | None,
+        input_sha256: str,
     ) -> _Verdict:
         try:
             header, payload = decode_frame(run.stdout)
@@ -436,11 +446,24 @@ class DockerSandbox:
             )
         status = header["status"]
         if status == "config_error":
-            raise SandboxConfigError(str(header.get("message", "parser load failed")))
+            raise SandboxConfigError(
+                clean_text(str(header.get("message", "parser load failed")), 500)
+            )
+        if (
+            status in ("ok", "quarantine")
+            and header.get("input_sha256") != input_sha256
+        ):
+            # Not the file the host hashed (changed under us, wrong mount, stale image that
+            # reports no hash): neither an output nor a quarantine verdict can be trusted.
+            raise SandboxIntegrityError(
+                "the container's hash of /sandbox/input does not match the host's "
+                f"(host {input_sha256[:16]}..., container "
+                f"{clean_text(str(header.get('input_sha256')), 16)}...)"
+            )
         if status == "quarantine":
             return _Verdict(
                 _reason(header.get("reason")),
-                truncate(str(header.get("message", ""))),
+                clean_text(str(header.get("message", ""))),
                 _scalars(header.get("observed")),
                 image_id=image_id,
             )
@@ -484,7 +507,8 @@ class DockerSandbox:
             input_sha256=digest,
         )
         key = write_quarantine(self._store, record)
-        log.warning("quarantined %s (%s) at %s", item_id, reason.value, key)
+        # %r: item ids can derive from remote data; repr escapes control characters.
+        log.warning("quarantined %r (%s) at %s", item_id, reason.value, key)
         return SandboxResult(item_id, None, record, key, elapsed, image_id)
 
     def _elapsed(self, started: datetime) -> int:
@@ -570,16 +594,9 @@ def _raise_if_never_started_or_unreadable(
         raise SandboxUnavailable(f"sandbox container did not start{detail}: {stderr}")
 
 
-def _sha256_file(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as fh:
-        while chunk := fh.read(1024 * 1024):
-            h.update(chunk)
-    return h.hexdigest()
-
-
 def _text(raw: bytes) -> str:
-    return truncate(raw.decode("utf-8", errors="replace").strip(), 500)
+    """Docker stderr or a runtime error, for a message: escaped (no log forging) and capped."""
+    return clean_text(raw.decode("utf-8", errors="replace").strip(), 500)
 
 
 def _reason(value: object) -> QuarantineReason:
