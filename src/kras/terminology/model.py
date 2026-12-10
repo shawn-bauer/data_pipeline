@@ -20,12 +20,20 @@ from dataclasses import dataclass
 
 EXACT = "exact"
 SCOPES = (EXACT, "related", "broad", "narrow")
-ENTITY_TYPES = ("gene", "disease", "compound", "mesh_descriptor")
+ENTITY_TYPES = ("gene", "disease", "compound", "mesh_descriptor", "cancer_type")
 # The xref ``source`` value with which MONDO marks a mapping as an exact match. From knowledge
 # of MONDO OBO files (also seen: ``MONDO:equivalentObsolete`` and ``relatedTo`` variants); this
 # is NOT verified against a real MONDO release.
 EQUIVALENT_QUALIFIER = "MONDO:equivalentTo"
 _CONTROL = re.compile(r"[\x00-\x1f\x7f-\x9f]")
+
+
+class VersionConflict(Exception):
+    """A (vocabulary, version) is already loaded, or recorded in Bronze, from different bytes.
+
+    Lives here, not in ``service.py``, so that the sandbox-safe ``loader`` can raise it without
+    importing ``psycopg``. ``service`` re-exports the same class.
+    """
 
 
 def clean_text(text: str) -> str:

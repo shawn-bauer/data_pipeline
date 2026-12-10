@@ -4,11 +4,15 @@
 detect-secrets (Yelp, Apache-2.0) is a pinned dev dependency. Findings print as
 ``path:line: type`` and never include the secret value. Exit 1 on any finding.
 
-Two locations are excluded (see EXCLUDED_PREFIXES and EXCLUDED_GLOBS):
+Three locations are excluded (see EXCLUDED_PREFIXES and EXCLUDED_GLOBS):
 ``tests/fixtures/fake_secrets/``, which holds fixtures that intentionally contain fake
-secrets, and ``.harness/baselines/*.manifest.json``. The manifests are written by the harness,
-tracked in git as the audit record, and hold content hashes, which the entropy detectors
-report as secrets. Nothing else under ``.harness/`` is excluded. A single line can also carry
+secrets; ``.harness/baselines/*.manifest.json``; and the single file
+``tests/golden/baselines/oncotree_provenance.json``. The manifests are written by the
+harness, tracked in git as the audit record, and hold content hashes, which the entropy
+detectors report as secrets. The provenance baseline holds the raw and canonical sha256
+values that the OncoTree attribution baseline must record, and JSON cannot carry the
+allow pragma. Nothing else under ``.harness/`` or ``tests/golden/baselines/`` is
+excluded. A single line can also carry
 the detect-secrets marker ``pragma: allowlist secret``. Paths are normalised relative to the
 repository root before the exclusion check, and files are scanned in batches.
 
@@ -27,7 +31,11 @@ from pathlib import Path, PurePosixPath
 
 EXCLUDED_PREFIXES = ("tests/fixtures/fake_secrets/", ".git/", ".venv/")
 # Path parts; only the last part may contain a wildcard (see _excluded).
-EXCLUDED_GLOBS = ((".harness", "baselines", "*.manifest.json"),)
+EXCLUDED_GLOBS = (
+    (".harness", "baselines", "*.manifest.json"),
+    # Exactly one file, no wildcard: its sha256 values trip the hex-entropy detector (traces: AC-0.7.9).
+    ("tests", "golden", "baselines", "oncotree_provenance.json"),
+)
 BATCH_SIZE = 200  # files per detect-secrets call, to stay far below ARG_MAX
 
 

@@ -1,0 +1,16 @@
+[
+  {
+    "api_identifier": "oncotree_2026_11_20",
+    "attribution_credit": "OncoTree, Memorial Sloan Kettering Cancer Center (MSK)",
+    "attribution_data_url": "https://oncotree.mskcc.org",
+    "attribution_license": "CC BY 4.0",
+    "attribution_license_source": "cBioPortal/oncotree GitHub repository (README 'License', LICENSE.md), checked 2026-12-10; oncotree.mskcc.org and its API state no license",
+    "attribution_license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution_modifications": "Codes prefixed ONCOTREE:; NCIt and UMLS references normalised; retired codes derived from precursors, history and revocations; MONDO links computed by this project and not part of OncoTree.",
+    "canonical_sha256": "468b430e7273df5af243f922caaabe8a404897b61b0d24f32ebd0a9d76bafded",
+    "mondo_version": "2026-12-05",
+    "oncotree_version": "2026-11-20",
+    "release_date": "2026-11-20",
+    "source_sha256": "a16a48f56fba23404a04f79497d0c2e5e8e23811065e69858434d3fc11708fc2"
+  }
+]

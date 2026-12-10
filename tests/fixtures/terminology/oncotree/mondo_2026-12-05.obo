@@ -1,0 +1,81 @@
+format-version: 1.2
+data-version: releases/2026-12-05
+ontology: mondo
+
+[Term]
+id: MONDO:0008903
+name: lung cancer
+xref: NCIT:C7377 {source="MONDO:equivalentTo"}
+xref: ONCOTREE:LUNG {source="MONDO:equivalentTo"}
+
+[Term]
+id: MONDO:0005233
+name: non-small cell lung carcinoma
+is_a: MONDO:0008903 ! lung cancer
+xref: NCIT:C2926 {source="MONDO:equivalentTo"}
+
+[Term]
+id: MONDO:0005061
+name: lung adenocarcinoma
+is_a: MONDO:0005233 ! non-small cell lung carcinoma
+xref: NCIT:C3512 {source="MONDO:equivalentTo"}
+
+[Term]
+id: MONDO:0005097
+name: lung squamous cell carcinoma
+is_a: MONDO:0005233 ! non-small cell lung carcinoma
+xref: ONCOTREE:LUSC {source="MONDO:equivalentTo"}
+xref: NCIT:C3493 {source="MONDO:relatedTo"}
+
+[Term]
+id: MONDO:0008433
+name: small cell lung carcinoma
+is_a: MONDO:0008903 ! lung cancer
+xref: NCIT:C7569 {source="MONDO:equivalentTo"}
+
+[Term]
+id: MONDO:0020600
+name: small cell lung carcinoma, oncotree-curated
+xref: ONCOTREE:SCLC {source="MONDO:equivalentTo"}
+
+[Term]
+id: MONDO:0011111
+name: myelodysplastic/myeloproliferative neoplasm
+xref: NCIT:C3247 {source="MONDO:equivalentTo"}
+
+[Term]
+id: MONDO:0022222
+name: myelodysplastic/myeloproliferative neoplasm, unclassified
+xref: NCIT:C3247 {source="MONDO:equivalentTo"}
+
+[Term]
+id: MONDO:0033333
+name: hairy cell leukemia variant
+xref: NCIT:C27010 {source="MONDO:relatedTo"}
+
+[Term]
+id: MONDO:0044444
+name: T-lymphoblastic leukemia/lymphoma
+xref: NCIT:C9145
+
+[Term]
+id: MONDO:0099998
+name: obsolete T-lymphoblastic leukemia
+is_obsolete: true
+xref: NCIT:C9145 {source="MONDO:equivalentTo"}
+xref: ONCOTREE:TLL {source="MONDO:equivalentTo"}
+
+[Term]
+id: MONDO:0004967
+name: B-cell acute leukemia
+xref: NCIT:C9300 {source="MONDO:equivalentTo"}
+xref: NCIT:C9301 {source="MONDO:equivalentTo"}
+
+[Term]
+id: MONDO:0055555
+name: acute lymphoblastic leukemia
+xref: ONCOTREE:ALL {source="MONDO:equivalentTo"}
+
+[Term]
+id: UBERON:0002048
+name: lung

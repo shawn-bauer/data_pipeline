@@ -326,6 +326,12 @@ def export_synonyms(
     ``overrides``: manual overrides (``overrides_from_config``); an ID that is not live in the
     pinned vocabularies raises ``OverrideError``.
     """
+    # traces: AC-0.7.8
+    if "oncotree" in reader.versions:
+        raise ValueError(
+            "OncoTree is a cross-reference only (AC-0.7.8): refusing to export synonyms "
+            "from a reader that pins it"
+        )
     wanted = set(vocabs) if vocabs is not None else None
     live = {c.concept_id: c for c in reader.iter_concepts() if not c.obsolete}
     primary = _primary_ids(reader, live)

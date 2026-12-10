@@ -1,0 +1,22 @@
+[
+  {
+    "code": "ALL",
+    "replaced_by": "BLL,TLL",
+    "status": "split"
+  },
+  {
+    "code": "RMPN",
+    "replaced_by": "",
+    "status": "revoked"
+  },
+  {
+    "code": "TALL",
+    "replaced_by": "TLL",
+    "status": "replaced"
+  },
+  {
+    "code": "XMPN",
+    "replaced_by": "MPN",
+    "status": "replaced"
+  }
+]

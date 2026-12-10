@@ -203,6 +203,44 @@ def test_only_baseline_manifests_are_excluded_from_the_harness_dir(
     assert f"{rel}:1:" in proc.stdout
 
 
+PROVENANCE_BASELINE = "tests/golden/baselines/oncotree_provenance.json"
+# Built at runtime: a 64-char hex digest, which the entropy detector reports.
+HEX_DIGEST = "".join(f"{(i * 7 + 3) % 16:x}{(i * 5 + 11) % 16:x}" for i in range(32))
+
+
+def _plant_hex(path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(f'{{\n  "sha256": "{HEX_DIGEST}"\n}}\n', encoding="utf-8")
+
+
+# traces: AC-0.7.9
+def test_oncotree_provenance_baseline_is_excluded(tmp_path: Path) -> None:
+    _plant_hex(tmp_path / PROVENANCE_BASELINE)
+    proc = _scan(tmp_path, ".")
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+
+
+# traces: AC-0.7.9
+@pytest.mark.parametrize(
+    "rel",
+    [
+        "tests/golden/baselines/other.json",
+        PROVENANCE_BASELINE + ".bak",
+        "tests/golden/baselines/sub/oncotree_provenance.json",
+        "golden/baselines/oncotree_provenance.json",
+        "app/" + PROVENANCE_BASELINE,
+    ],
+)
+def test_only_the_provenance_baseline_is_excluded_from_golden_baselines(
+    tmp_path: Path, rel: str
+) -> None:
+    _plant_hex(tmp_path / rel)
+    proc = _scan(tmp_path, ".")
+    assert proc.returncode == 1, proc.stdout + proc.stderr
+    assert f"{rel}:1:" in proc.stdout or f"{rel}:2:" in proc.stdout
+    assert HEX_DIGEST not in proc.stdout + proc.stderr
+
+
 def test_tracked_mode_skips_fake_secret_fixtures(tmp_path: Path) -> None:
     repo = _repo(tmp_path)
     _plant(repo / "tests" / "fixtures" / "fake_secrets" / "k.txt")

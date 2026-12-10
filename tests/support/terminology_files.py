@@ -19,6 +19,7 @@ from kras.terminology.loader import (
     HgncConnector,
     MondoConnector,
     NcbiGeneConnector,
+    OncotreeConnector,
     chembl_concepts_stage,
     load_from_items,
     mesh_concepts_stage,
@@ -42,6 +43,16 @@ PINS = {
     "mesh": "2026",
     "chembl": "ChEMBL_99",
 }
+
+
+ONCOTREE_FIXTURES = FIXTURES / "oncotree"
+ONCOTREE_FILE = "oncotree_tumor_types_2026-11-20.json"
+ONCOTREE_MONDO = "mondo_2026-12-05.obo"
+# Known answer: the canonical sha256 of the synthetic fixture release. A change to the canonical
+# form (or to the fixture) must be deliberate.
+ONCOTREE_DIGEST = "468b430e7273df5af243f922caaabe8a404897b61b0d24f32ebd0a9d76bafded"  # pragma: allowlist secret
+# The pins of the OncoTree cross-reference fixtures (WU23); ``PINS`` is unchanged.
+ONCOTREE_PINS = {"mondo": "2026-12-05", "oncotree": "2026-11-20"}
 
 
 @lru_cache(maxsize=1)
@@ -135,4 +146,55 @@ def build_loads(
     loads.append(
         load_from_items(store, "chembl", run(chembl_concepts_stage(chembl), [item]))
     )
+    return loads, store
+
+
+def build_oncotree_loads(
+    raw_dir: Path,
+) -> tuple[list[VocabularyLoad], InMemoryObjectStore]:
+    """The OncoTree release and the MONDO release of the WU23 fixtures (pins:
+    ``ONCOTREE_PINS``), loaded through the real connectors, Bronze and the in-process
+    sandbox. Returns ``[oncotree, mondo]`` loads and the Bronze store."""
+    store = InMemoryObjectStore()
+    runs = count(1)
+    cfg = real_config()
+
+    def run(stage: Stage, items: list[Item]) -> list[Item]:
+        runner = PipelineRunner(
+            store,
+            cfg,
+            clock=StepClock(),
+            new_run_id=lambda: f"run-onc-{next(runs):03d}",
+        )
+        result = runner.run_stage(stage, items)
+        assert result.count("failed") == 0, result.manifest
+        return outputs_as_items(store, result)
+
+    kw = {
+        "raw_dir": raw_dir,
+        "store": store,
+        "clock": StepClock(),
+        "run_id": "run-onc",
+        "sandbox": LocalSandbox(store),
+    }
+    stage_file(
+        raw_dir,
+        "oncotree",
+        ONCOTREE_FILE,
+        (ONCOTREE_FIXTURES / ONCOTREE_FILE).read_bytes(),
+    )
+    onc = OncotreeConnector(**kw)  # type: ignore[arg-type]
+    item = onc.describe(ONCOTREE_FILE, "tumor_types").to_item()
+    run(onc.bronze_stage(), [item])
+    loads = [load_from_items(store, "oncotree", run(onc.concepts_stage(), [item]))]
+    stage_file(
+        raw_dir,
+        "mondo",
+        ONCOTREE_MONDO,
+        (ONCOTREE_FIXTURES / ONCOTREE_MONDO).read_bytes(),
+    )
+    mondo = MondoConnector(**kw)  # type: ignore[arg-type]
+    item = mondo.describe(ONCOTREE_MONDO, "ontology").to_item()
+    run(mondo.bronze_stage(), [item])
+    loads.append(load_from_items(store, "mondo", run(mondo.concepts_stage(), [item])))
     return loads, store

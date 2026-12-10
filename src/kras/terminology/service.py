@@ -34,9 +34,21 @@ from kras.terminology.model import (
     Concept,
     ConceptRecord,
     Synonym,
+    VersionConflict,
     VocabularyLoad,
     Xref,
 )
+
+# VersionConflict moved to model.py (WU23); re-exported here as the same class.
+__all__ = [
+    "InMemoryTerminology",
+    "PostgresTerminology",
+    "TerminologyReader",
+    "UnknownVersion",
+    "VersionConflict",
+    "store_ambiguities",
+    "store_vocabulary",
+]
 
 log = logging.getLogger(__name__)
 
@@ -45,10 +57,6 @@ MAX_REPLACEMENT_HOPS = 10
 
 class UnknownVersion(Exception):
     """A pinned (vocabulary, version) has not been loaded."""
-
-
-class VersionConflict(Exception):
-    """A (vocabulary, version) is already loaded from different bytes."""
 
 
 class TerminologyReader(Protocol):

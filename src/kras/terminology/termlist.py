@@ -167,6 +167,12 @@ def build_term_list(
     variants: Sequence[Variant] = KRAS_HOTSPOT_VARIANTS,
 ) -> TermList:
     """Generate the KRAS term list from ``reader`` (see the module docstring)."""
+    # traces: AC-0.7.8
+    if "oncotree" in reader.versions:
+        raise ValueError(
+            "OncoTree is a cross-reference only (AC-0.7.8): refusing to build the term "
+            "list from a reader that pins it"
+        )
     rows: set[TermRow] = set()
     for gene, normalised in _gene_concepts(reader, gene_ids):
         taxid = gene.species_taxid

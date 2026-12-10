@@ -14,7 +14,13 @@ vocabulary      file on the raw share                  parser                   
 ``mondo``       ``mondo_<date>.obo[.gz]``               ``parse_mondo_obo``           the date
 ``mesh``        ``desc<year>.xml`` (WU16 connector)     ``parse_mesh_concepts``       the year
 ``chembl``      ``chembl_<N>.db`` (WU16 connector)      ``extract_chembl_compounds``  ``ChEMBL_<N>``
+``oncotree``    ``oncotree_tumor_types_<date>.json``    ``parse_oncotree_tumor_types``  the date
 ==============  =====================================  ============================  ===========
+
+``oncotree`` (WU23) is a cross-reference vocabulary (``ONCOTREE:<code>``, entity type
+``cancer_type``), loaded from the dated release that ``kras.connectors.oncotree`` downloads. Its
+identity is the release date plus the canonical sha256 (nodes sorted by code), because the API
+returns nodes in varying order; the version comes from the fetch record only.
 
 The ``<date>`` in a file name is the release date the owner records when placing a file on the
 share (HGNC, NCBI and MONDO publish "latest" files without a version in the name). There are no
@@ -36,16 +42,32 @@ import json
 import logging
 import re
 import sqlite3
+from collections import defaultdict
 from collections.abc import Iterable, Iterator, Mapping, Sequence
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 from xml.etree.ElementTree import Element
 
 from kras.config.canonical import canonical_bytes
-from kras.connectors.bronze import SourceConnector, SourceFile, read_fetch_records
+from kras.connectors.bronze import (
+    SCHEMA_VERSION,
+    IntegrityError,
+    ParserQuarantined,
+    SourceConnector,
+    SourceFile,
+    _raw_path,
+    meta_key,
+    read_fetch_records,
+)
+from kras.connectors.bronze import bronze_key as bronze_object_key
 from kras.connectors.chembl import ChemblConnector
 from kras.connectors.mesh import MeshConnector
+from kras.connectors.oncotree_canonical import (
+    TUMOR_TYPES_CAP,
+    canonical_sha256,
+    parse_nodes,
+)
 from kras.runner import Item, ObjectStore, Stage
 from kras.sandbox import xml_safe
 from kras.sandbox.limits import ParserInput
@@ -53,6 +75,7 @@ from kras.terminology.model import (
     EXACT,
     ConceptRecord,
     Synonym,
+    VersionConflict,
     VocabularyLoad,
     Xref,
     clean_text,
@@ -66,7 +89,7 @@ HUMAN = 9606
 # fruit fly, zebrafish, mouse, rat. Human genes come from HGNC. Widening this is a code change
 # with a version bump of the parse stage, so that a load is reproducible.
 NCBI_SPECIES = (7227, 7955, 10090, 10116)
-VOCABS = ("hgnc", "ncbi_gene", "mondo", "mesh", "chembl")
+VOCABS = ("hgnc", "ncbi_gene", "mondo", "mesh", "chembl", "oncotree")
 
 _DATE_IN_NAME = r"(?P<date>\d{4}-\d{2}-\d{2})"
 _HGNC_SEE = re.compile(r"\bsee (HGNC:\d+)")
@@ -485,6 +508,172 @@ def extract_chembl_compounds(inp: ParserInput) -> bytes:
     return _lines([header, *out, _summary(len(out))])
 
 
+# -- OncoTree ----------------------------------------------------------------------------------
+
+_ONC_CODE = re.compile(r"[A-Z0-9][A-Z0-9_/-]{0,31}")
+_ONC_NCI = re.compile(r"C[0-9]+")
+_ONC_UMLS = re.compile(r"C[LN]?[0-9]+")
+_ONC_NCIT_PREFIX = "NCIT:"
+_HEX64 = re.compile(r"[0-9a-f]{64}")
+
+
+def _onc_refs(code: str, node: Mapping[str, Any], counts: dict[str, int]) -> list[Xref]:
+    """``NCIT:`` and ``UMLS:`` cross-references of a node; malformed values are counted."""
+    refs = node.get("externalReferences")
+    if refs is None:
+        return []
+    if not isinstance(refs, dict):
+        raise ValueError(f"{code}: externalReferences is not an object")
+    out: list[Xref] = []
+    for key, db, pattern, counter in (
+        ("NCI", "NCIT", _ONC_NCI, "nci_dropped"),
+        ("UMLS", "UMLS", _ONC_UMLS, "umls_dropped"),
+    ):
+        values = refs.get(key)
+        if values is None:
+            continue
+        if not isinstance(values, list):
+            counts[counter] += 1
+            continue
+        for value in values:
+            if not isinstance(value, str):
+                counts[counter] += 1
+                continue
+            if key == "NCI":
+                text = value.removeprefix(_ONC_NCIT_PREFIX)
+            else:
+                text = value.strip()
+            if pattern.fullmatch(text):
+                out.append(Xref(db, text))
+            else:
+                counts[counter] += 1
+    return out
+
+
+def _onc_retired(
+    code: str, node: Mapping[str, Any], field: str, counts: dict[str, int]
+) -> set[str]:
+    """The accepted code strings of ``history``/``precursors``/``revocations``."""
+    raw = node.get(field)
+    if raw is None:
+        return set()
+    if not isinstance(raw, list) or not all(isinstance(v, str) for v in raw):
+        raise ValueError(f"{code}: {field} is not a list of strings")
+    kept: set[str] = set()
+    for value in raw:
+        trimmed = value.strip()
+        if _ONC_CODE.fullmatch(trimmed):
+            kept.add(trimmed)
+            if trimmed != value:
+                counts["retired_values_trimmed"] += 1
+        else:
+            counts["retired_values_dropped"] += 1
+    return kept
+
+
+def _onc_live_concept(
+    node: Mapping[str, Any], live: set[str], counts: dict[str, int]
+) -> ConceptRecord:
+    code = node["code"]
+    name = node.get("name")
+    if not isinstance(name, str) or not clean_text(name):
+        raise ValueError(f"{code}: missing or empty name")
+    parent = node.get("parent")
+    if parent is not None and not isinstance(parent, str):
+        raise ValueError(f"{code}: parent is not a string")
+    parents: list[str] = []
+    if parent is not None:
+        if parent in live:
+            parents.append(f"ONCOTREE:{parent}")
+        else:
+            counts["parents_dropped"] += 1
+    return make_concept(
+        f"ONCOTREE:{code}",
+        "cancer_type",
+        name,
+        parents=parents,
+        xrefs=_onc_refs(code, node, counts),
+    )
+
+
+# traces: AC-0.7.3, AC-0.7.4
+def parse_oncotree_tumor_types(inp: ParserInput) -> bytes:
+    """Sandbox parser: an OncoTree ``tumorTypes`` release to ``ONCOTREE:`` concept lines.
+
+    Live nodes become ``cancer_type`` concepts with NCIt and UMLS cross-references and a parent
+    when it is a live node. Codes that live nodes list in ``precursors``, ``history`` or
+    ``revocations`` and that are not live become obsolete concepts (replaced, split or revoked).
+    Line 1 is the header with the canonical sha256 only: the release date comes from the fetch
+    record, never from the input's name (in the container the file is always ``input``).
+    """
+    if inp.kind != "plain":
+        raise ValueError("expected a plain JSON file, not an archive")
+    with inp.open() as fh:
+        raw = fh.read()
+    nodes = sorted(parse_nodes(raw), key=lambda n: str(n["code"]))
+    digest = canonical_sha256(raw)
+    for node in nodes:
+        if not _ONC_CODE.fullmatch(node["code"]):
+            raise ValueError(f"malformed OncoTree code {node['code']!r}")
+    live = {n["code"] for n in nodes}
+    counts = dict.fromkeys(
+        (
+            "nci_dropped",
+            "umls_dropped",
+            "parents_dropped",
+            "retired_values_dropped",
+            "retired_values_trimmed",
+            "retired_listed_live",
+        ),
+        0,
+    )
+    replacers: defaultdict[str, set[str]] = defaultdict(set)
+    revoked: set[str] = set()
+    out: list[tuple[str, bytes]] = []
+    for node in nodes:
+        concept = _onc_live_concept(node, live, counts)
+        out.append((concept.concept_id, _concept_line(concept)))
+        for field in ("history", "precursors", "revocations"):
+            for listed in _onc_retired(node["code"], node, field, counts):
+                if listed in live:
+                    counts["retired_listed_live"] += 1
+                    log.info(
+                        "oncotree %s lists live code %s in %s",
+                        node["code"],
+                        listed,
+                        field,
+                    )
+                elif field == "revocations":
+                    revoked.add(listed)
+                else:
+                    replacers[listed].add(node["code"])
+    retired = sorted(set(replacers) | revoked)
+    for code in retired:
+        out.append(
+            (
+                f"ONCOTREE:{code}",
+                _concept_line(
+                    make_concept(
+                        f"ONCOTREE:{code}",
+                        "cancer_type",
+                        code,
+                        obsolete=True,
+                        replaced_by=[f"ONCOTREE:{r}" for r in sorted(replacers[code])]
+                        if code in replacers
+                        else [],
+                    )
+                ),
+            )
+        )
+    out.sort()
+    lines = [
+        canonical_bytes({"type": "header", "canonical_sha256": digest}),
+        *(line for _, line in out),
+        _summary(len(out), retired=len(retired), **counts),
+    ]
+    return _lines(lines)
+
+
 # -- connectors --------------------------------------------------------------------------------
 
 
@@ -577,6 +766,169 @@ class MondoConnector(SourceConnector):
             "kras.terminology.loader:parse_mondo_obo",
             kinds=["ontology"],
         )
+
+
+_ONCOTREE_NAME = re.compile(
+    r"oncotree_tumor_types_(?P<date>[0-9]{4}-[0-9]{2}-[0-9]{2})\.json"
+)
+_ONCOTREE_WHAT = "OncoTree tumor types (oncotree_tumor_types_YYYY-MM-DD.json)"
+_ONCOTREE_PARSER = "kras.connectors.oncotree_canonical:canonical_digest"
+
+
+def _retrieved_at(record: Mapping[str, Any]) -> datetime:
+    label = f"oncotree/{record.get('sha256')}.{record.get('file_name')}"
+    value = record.get("retrieved_at")
+    if not isinstance(value, str):
+        raise ValueError(f"fetch record {label} has no retrieved_at string")
+    try:
+        moment = datetime.fromisoformat(value)
+    except ValueError as exc:
+        raise ValueError(f"fetch record {label}: bad retrieved_at: {exc}") from exc
+    if moment.tzinfo is None or moment.utcoffset() is None:
+        raise ValueError(f"fetch record {label}: retrieved_at has no time zone")
+    return moment
+
+
+# traces: AC-0.7.2
+def select_release_record(
+    records: Iterable[Mapping[str, Any]], version: str
+) -> Mapping[str, Any] | None:
+    """The fetch record that stands for OncoTree release ``version``, or ``None``.
+
+    Records of other versions are ignored. The release identity is (version, canonical sha256),
+    so several records with equal canonical sha256 (a refetch with reordered bytes) are one
+    release: the earliest ``retrieved_at`` wins, then the smaller raw sha256, as "first retrieval
+    wins" does in Bronze. Different canonical values under one version raise ``VersionConflict``.
+    """
+    matching = [
+        r for r in records if str(r.get("identifiers", {}).get("version")) == version
+    ]
+    if not matching:
+        return None
+    canonical = {str(r["identifiers"].get("canonical_sha256")) for r in matching}
+    if len(canonical) != 1:
+        raise VersionConflict(
+            f"oncotree@{version} has fetch records with different canonical "
+            f"sha256 values: {sorted(canonical)}"
+        )
+    if len(matching) > 1:
+        log.info("oncotree@%s: %d equivalent fetch records", version, len(matching))
+    return min(matching, key=lambda r: (_retrieved_at(r), str(r["sha256"])))
+
+
+class OncotreeConnector(SourceConnector):
+    """Bronze and parse stages for an OncoTree release (CC BY 4.0, WU23).
+
+    The release is identified by its date (from the file name, host side) and the canonical
+    sha256 computed in the sandbox; the raw bytes vary between fetches of one release.
+    """
+
+    source = "oncotree"
+    license_tag = "CC-BY"
+    kinds = frozenset({"tumor_types"})
+
+    def identifiers(self, f: SourceFile) -> dict[str, Any]:
+        version = _release_date(f.name, _ONCOTREE_NAME, _ONCOTREE_WHAT)
+        return {
+            "version": version,
+            "api_identifier": "oncotree_" + version.replace("-", "_"),
+        }
+
+    def concepts_stage(self) -> Stage:
+        return self.parse_stage(
+            "parse-oncotree",
+            "kras.terminology.loader:parse_oncotree_tumor_types",
+            kinds=["tumor_types"],
+        )
+
+    # traces: AC-0.7.2
+    def _bronze(self, item: Item) -> bytes:
+        if self._sandbox is None:
+            raise RuntimeError("oncotree: no sandbox configured for parsing")
+        f = SourceFile.from_item(item)
+        if f.source != self.source or f.kind not in self.kinds:
+            raise ValueError(f"{f.item_id} does not belong to connector {self.source}")
+        ids = self.identifiers(f)
+        version = str(ids["version"])
+        if f.size > min(self._max_object_bytes, TUMOR_TYPES_CAP):
+            raise ValueError(
+                f"{f.name} is {f.size} bytes, over the OncoTree limit of "
+                f"{min(self._max_object_bytes, TUMOR_TYPES_CAP)}"
+            )
+        data = _raw_path(self._raw_dir, f.source, f.name).read_bytes()
+        if hashlib.sha256(data).hexdigest() != f.sha256 or len(data) != f.size:
+            raise IntegrityError(f"{f.name} no longer matches its recorded checksum")
+        digest = self._canonical_digest(f)
+        found = select_release_record(
+            read_fetch_records(self._store, self.source), version
+        )
+        if found is not None:
+            if found["identifiers"].get("canonical_sha256") != digest:
+                raise VersionConflict(
+                    f"oncotree@{version} is already in Bronze with other content "
+                    f"(canonical sha256 {found['identifiers'].get('canonical_sha256')}, "
+                    f"this file {digest})"
+                )
+            # Same release: write nothing, return the stored record bytes.
+            stored = self._store.get(
+                meta_key(self.source, str(found["sha256"]), str(found["file_name"]))
+            )
+            if stored is None:
+                raise FileNotFoundError(
+                    f"fetch record of oncotree@{version} is missing"
+                )
+            return stored
+        key = bronze_object_key(f.source, f.sha256)
+        self._store.put_if_absent(key, data)
+        record = {
+            "schema_version": SCHEMA_VERSION,
+            "source": f.source,
+            "file_name": f.name,
+            "kind": f.kind,
+            "sha256": f.sha256,
+            "size_bytes": f.size,
+            "md5": f.md5,
+            "retrieved_at": self._clock().isoformat(),
+            "license_tag": self.license_tag,
+            "release": f.release,
+            "identifiers": {**ids, "canonical_sha256": digest},
+            "storage": "object",
+            "bronze_key": key,
+            "raw_path": f.raw_path,
+        }
+        out = canonical_bytes(record)
+        self._store.put_if_absent(meta_key(f.source, f.sha256, f.name), out)
+        log.info("bronze oncotree: %s stored (canonical %s)", f.name, digest)
+        return out
+
+    def _canonical_digest(self, f: SourceFile) -> str:
+        assert self._sandbox is not None  # checked by the caller
+        path = _raw_path(self._raw_dir, f.source, f.name)
+        result = self._sandbox.run(
+            _ONCOTREE_PARSER,
+            path,
+            item_id=f.item_id,
+            run_id=self.run_id,
+            stage="bronze-oncotree",
+        )
+        if not result.ok or result.output is None:
+            reason = (
+                result.quarantine.reason.value if result.quarantine else "no output"
+            )
+            raise ParserQuarantined(
+                f"oncotree:{f.name} quarantined: {reason}; if the download was cut off, "
+                f"remove oncotree/{f.name} from the raw share "
+                "(operations.raw_download_path) and fetch again"
+            )
+        if result.input_sha256 != f.sha256:
+            raise IntegrityError(f"{f.name} changed between Bronze and hashing")
+        try:
+            digest = result.output.decode("ascii")
+        except UnicodeDecodeError as exc:
+            raise IntegrityError("canonical digest is not ASCII") from exc
+        if not _HEX64.fullmatch(digest):
+            raise IntegrityError("canonical digest is not a sha256 hex string")
+        return digest
 
 
 def mesh_concepts_stage(connector: MeshConnector) -> Stage:
@@ -709,6 +1061,52 @@ def build_load(
     )
 
 
+# traces: AC-0.7.2, AC-0.7.3, AC-11.5.1
+def _oncotree_load(store: ObjectStore, items: Sequence[Item]) -> VocabularyLoad:
+    """The OncoTree branch of ``load_from_items``.
+
+    The release date comes from the item's file name on the host and from the fetch record
+    (never from the parser output); the load's checksum is the canonical sha256, so a refetch
+    with reordered bytes is the same load.
+    """
+    if len(items) != 1:
+        raise ValueError(f"oncotree loads take exactly one item, got {len(items)}")
+    item = items[0]
+    source, _, name = item.item_id.partition(":")
+    if source != "oncotree":
+        raise ValueError(f"{item.item_id} is not an oncotree item")
+    version = _release_date(name, _ONCOTREE_NAME, _ONCOTREE_WHAT)
+    records = [
+        r for r in read_fetch_records(store, "oncotree") if r["file_name"] == name
+    ]
+    for r in records:
+        if str(r["identifiers"].get("version")) != version:
+            raise ValueError(
+                f"fetch record of {name} has version "
+                f"{r['identifiers'].get('version')!r}, expected {version}"
+            )
+    rec = select_release_record(records, version)
+    if rec is None:
+        raise ValueError(f"{item.item_id} has no fetch record in the oncotree Bronze")
+    header = json.loads(item.data.split(b"\n", 1)[0])
+    sha = header.get("canonical_sha256") if header.get("type") == "header" else None
+    if not isinstance(sha, str) or not _HEX64.fullmatch(sha):
+        raise ValueError("oncotree parser output has no valid header line")
+    recorded = rec["identifiers"].get("canonical_sha256")
+    if sha != recorded:
+        raise VersionConflict(
+            f"oncotree@{version}: parsed canonical sha256 {sha} differs from the "
+            f"fetch record's {recorded}"
+        )
+    return build_load(
+        "oncotree",
+        _version_label("oncotree", rec),
+        [item.data],
+        source_sha256=sha,
+        bronze_key=str(rec["bronze_key"]),
+    )
+
+
 # traces: AC-11.5.1
 def load_from_items(
     store: ObjectStore, vocab: str, items: Sequence[Item]
@@ -720,6 +1118,8 @@ def load_from_items(
     """
     if not items:
         raise ValueError(f"no parsed items for {vocab}")
+    if vocab == "oncotree":
+        return _oncotree_load(store, items)
     records = {r["file_name"]: r for r in read_fetch_records(store, vocab)}
     versions: set[str] = set()
     shas: list[str] = []

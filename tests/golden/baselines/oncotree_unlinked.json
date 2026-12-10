@@ -1,0 +1,58 @@
+[
+  {
+    "ncit_codes": "C3512",
+    "ncit_mondo_ids": "MONDO:0005061",
+    "oncotree_code": "AIS",
+    "oncotree_mondo_ids": "",
+    "reason": "parent_child"
+  },
+  {
+    "ncit_codes": "",
+    "ncit_mondo_ids": "",
+    "oncotree_code": "ALLV",
+    "oncotree_mondo_ids": "",
+    "reason": "no_match"
+  },
+  {
+    "ncit_codes": "C27010",
+    "ncit_mondo_ids": "",
+    "oncotree_code": "HCL-V",
+    "oncotree_mondo_ids": "",
+    "reason": "no_match"
+  },
+  {
+    "ncit_codes": "C3512",
+    "ncit_mondo_ids": "MONDO:0005061",
+    "oncotree_code": "LUAD",
+    "oncotree_mondo_ids": "",
+    "reason": "parent_child"
+  },
+  {
+    "ncit_codes": "C3247",
+    "ncit_mondo_ids": "MONDO:0011111,MONDO:0022222",
+    "oncotree_code": "MDS/MPN",
+    "oncotree_mondo_ids": "",
+    "reason": "ambiguous"
+  },
+  {
+    "ncit_codes": "C7539",
+    "ncit_mondo_ids": "",
+    "oncotree_code": "MPN",
+    "oncotree_mondo_ids": "",
+    "reason": "no_match"
+  },
+  {
+    "ncit_codes": "C7569",
+    "ncit_mondo_ids": "MONDO:0008433",
+    "oncotree_code": "SCLC",
+    "oncotree_mondo_ids": "MONDO:0020600",
+    "reason": "route_conflict"
+  },
+  {
+    "ncit_codes": "C9145",
+    "ncit_mondo_ids": "",
+    "oncotree_code": "TLL",
+    "oncotree_mondo_ids": "",
+    "reason": "no_match"
+  }
+]

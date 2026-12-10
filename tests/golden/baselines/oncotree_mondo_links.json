@@ -1,0 +1,42 @@
+[
+  {
+    "mondo_id": "MONDO:0004967",
+    "mondo_name": "B-cell acute leukemia",
+    "ncit_codes": "C9300",
+    "oncotree_code": "BLL",
+    "oncotree_name": "B-Lymphoblastic Leukemia/Lymphoma",
+    "routes": "ncit"
+  },
+  {
+    "mondo_id": "MONDO:0004967",
+    "mondo_name": "B-cell acute leukemia",
+    "ncit_codes": "C9301",
+    "oncotree_code": "BLLX",
+    "oncotree_name": "B-Cell Leukemia, Other",
+    "routes": "ncit"
+  },
+  {
+    "mondo_id": "MONDO:0008903",
+    "mondo_name": "lung cancer",
+    "ncit_codes": "C7377",
+    "oncotree_code": "LUNG",
+    "oncotree_name": "Lung Cancer",
+    "routes": "ncit,oncotree"
+  },
+  {
+    "mondo_id": "MONDO:0005097",
+    "mondo_name": "lung squamous cell carcinoma",
+    "ncit_codes": "C3493",
+    "oncotree_code": "LUSC",
+    "oncotree_name": "Lung Squamous Cell Carcinoma",
+    "routes": "oncotree"
+  },
+  {
+    "mondo_id": "MONDO:0005233",
+    "mondo_name": "non-small cell lung carcinoma",
+    "ncit_codes": "C2926",
+    "oncotree_code": "NSCLC",
+    "oncotree_name": "Non-Small Cell Lung Cancer",
+    "routes": "ncit"
+  }
+]

@@ -1,0 +1,8 @@
+[
+  {"api_identifier": "oncotree_latest_stable", "description": "Latest stable OncoTree release (synthetic)", "release_date": "2026-11-20", "visible": true},
+  {"api_identifier": "oncotree_candidate_release", "description": "Candidate release (synthetic)", "release_date": "2026-12-01", "visible": false},
+  {"api_identifier": "oncotree_development", "description": "Development version (synthetic)", "release_date": "2026-12-09", "visible": true},
+  {"api_identifier": "oncotree_2026_11_20", "description": "Dated twin of the stable release (synthetic)", "release_date": "2026-11-20", "visible": false},
+  {"api_identifier": "oncotree_2026_06_01", "description": "An earlier dated release (synthetic)", "release_date": "2026-06-01", "visible": true},
+  {"api_identifier": "oncotree_legacy_1.1", "description": "Legacy release (synthetic)", "release_date": "2017-06-30", "visible": true}
+]

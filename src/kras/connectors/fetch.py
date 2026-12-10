@@ -44,13 +44,22 @@ Rules, each enforced in code and tested:
 * ``raw/<source>``, the ``.part`` file and the final file must not be symbolic links (a link
   could send the write, or the "already downloaded" answer, somewhere else).
 * The transport is injected (``Transport``), so tests never touch the network.
+* Opt-in cap mode (``unverified_length_cap=N``, WU23, used by ``kras.connectors.oncotree`` only):
+  for a source that sends neither a checksum nor a ``Content-Length``, a body that ends within
+  ``N`` bytes is accepted without an end-to-end check. It is the only way to get past the
+  "unverifiable download" refusal above and it is off by default. Cap mode never resumes (no
+  ``Range``, no validator, status 200 only), reads at most ``N + 1`` bytes, deletes the ``.part``
+  file on every failure, and holds a non-blocking ``flock`` on ``<name>.lock`` so that two
+  downloads of one file cannot interleave. It cannot be combined with ``md5``/``md5_url``.
 
 No download is started by importing this module or by building a ``Downloader``.
 """
 
 from __future__ import annotations
 
+import fcntl
 import hashlib
+import http.client
 import logging
 import os
 import re
@@ -296,17 +305,26 @@ class Downloader:
         *,
         md5: str | None = None,
         md5_url: str | None = None,
+        unverified_length_cap: int | None = None,
     ) -> Path:
         """Fetch ``url`` as ``<source>/<name>``; return its path. Skips a file already complete.
 
         ``md5`` or ``md5_url`` (a small ``.md5`` file next to it) supplies the checksum the
         result must match. Order of checks: URL, mount, then network.
+
+        ``unverified_length_cap`` (default ``None``: the rules above) switches to cap mode, see
+        the module docstring. It is a positive ``int`` and excludes ``md5``/``md5_url``
+        (``ValueError``).
         """
         check_url(url, self._allowed)
         if md5_url is not None:
             check_url(md5_url, self._allowed)
+        if unverified_length_cap is not None:
+            _check_cap(unverified_length_cap, md5, md5_url)
         safe_name(source, "source")
         safe_name(name, "file name")
+        if unverified_length_cap is not None:
+            return self._download_capped(url, source, name, unverified_length_cap)
         raw = ensure_dir(self._raw_dir, mount_check=self._mount_check)
         folder = raw / source
         final = folder / name
@@ -338,6 +356,93 @@ class Downloader:
             )
         log.info("downloaded %s/%s", source, name)
         return final
+
+    # traces: AC-0.7.2
+    def _download_capped(self, url: str, source: str, name: str, cap: int) -> Path:
+        """Cap mode of ``download``: single attempt, locked, bounded, never resumed."""
+        raw = ensure_dir(self._raw_dir, mount_check=self._mount_check)
+        folder = raw / source
+        final = folder / name
+        part = folder / (name + ".part")
+        lock = folder / (name + ".lock")
+        for path in (folder, part, final, lock):
+            if path.is_symlink():
+                raise FetchError(f"{path} is a symbolic link; refusing to follow it")
+        try:
+            folder.mkdir(exist_ok=True)
+            # O_NOFOLLOW: a symlink planted after the check above fails with ELOOP
+            fd = os.open(lock, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+        except OSError as exc:
+            raise FetchError(
+                f"cannot open the lock for {source}/{name}: {exc}"
+            ) from exc
+        try:
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                raise FetchError(
+                    f"another download of {source}/{name} is in progress"
+                ) from None
+            except OSError as exc:
+                raise FetchError(f"cannot lock {source}/{name}: {exc}") from exc
+            # Under the lock: a second run started after the first finished lands here.
+            if final.exists():
+                log.info("already downloaded: %s/%s", source, name)
+                return final
+            _discard(part)
+            self._stream_capped(url, part, cap)
+            try:
+                os.replace(part, final)
+            except OSError as exc:
+                _discard(part)
+                raise FetchError(f"cannot finish {source}/{name}: {exc}") from exc
+            log.info("downloaded %s/%s (cap mode)", source, name)
+            return final
+        finally:
+            # The lock file is not unlinked: removing a held lock would let a third process
+            # lock a new inode. Closing the descriptor releases the lock.
+            os.close(fd)
+
+    def _stream_capped(self, url: str, part: Path, cap: int) -> None:
+        """Write the body to ``part`` (at most ``cap`` bytes) or raise ``FetchError``; the
+        ``.part`` file and its validator never survive a failure."""
+        try:
+            response = self._transport.get(url, {})
+            try:
+                self._write_capped(response, part, cap)
+            finally:
+                response.close()
+        except BaseException:
+            _discard(part)
+            raise
+
+    def _write_capped(self, response: Response, part: Path, cap: int) -> None:
+        if response.status != _OK:
+            raise FetchError(f"download failed with status {response.status}")
+        length = response.headers.get("content-length")
+        declared = int(length) if length and _DIGITS.fullmatch(length) else None
+        if declared is not None and declared > cap:
+            raise FetchError(f"{part.name}: declared length {declared} exceeds the cap")
+        written = 0
+        try:
+            with part.open("wb") as fh:
+                while chunk := response.read(min(self._chunk, cap - written + 1)):
+                    written += len(chunk)
+                    if written > cap:
+                        raise FetchError(
+                            f"{part.name}: body exceeds the {cap} byte cap"
+                        )
+                    fh.write(chunk)
+                fh.flush()
+                os.fsync(fh.fileno())
+        except (http.client.HTTPException, OSError) as exc:
+            raise FetchError(
+                f"{part.name}: download interrupted ({type(exc).__name__})"
+            ) from exc
+        if declared is not None and declared != written:
+            raise FetchError(
+                f"{part.name}: received {written} bytes, expected {declared}"
+            )
 
     def _fetch_md5(self, md5_url: str) -> str:
         response = self._transport.get(md5_url, {})
@@ -488,6 +593,22 @@ def _check_partial(
             confirmed.add(etag)
         if sent_validator.strip() not in {c.strip() for c in confirmed if c}:
             raise _RestartDownload  # If-Range was ignored and the file may have changed
+
+
+def _check_cap(cap: object, md5: str | None, md5_url: str | None) -> None:
+    if type(cap) is not int or cap < 1:
+        raise ValueError("unverified_length_cap must be a positive int")
+    if md5 is not None or md5_url is not None:
+        raise ValueError("unverified_length_cap cannot be combined with md5 or md5_url")
+
+
+def _discard(part: Path) -> None:
+    """Remove a ``.part`` file and its validator (a stale pair is never resumed in cap mode)."""
+    for path in (part, _validator_path(part)):
+        try:
+            path.unlink(missing_ok=True)
+        except OSError as exc:
+            raise FetchError(f"cannot remove {path.name}: {exc}") from exc
 
 
 def _validator_path(part: Path) -> Path:
