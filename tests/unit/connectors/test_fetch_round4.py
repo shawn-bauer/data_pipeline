@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 
+from kras.connectors.bronze import IntegrityError
 from kras.connectors.fetch import FetchError, InsecureUrl, check_url
 from tests.unit.connectors.test_fetch import (
     BODY,
@@ -130,6 +131,77 @@ def test_a_malformed_md5_is_refused(share: Path) -> None:  # noqa: F811
         downloader(FakeTransport({URL: BODY}), share).download(
             URL, "pubmed", NAME, md5="xyz"
         )
+
+
+@pytest.mark.parametrize(
+    "md5", ["0" * 33, "x" + "0" * 32, "0" * 32 + "x"], ids=["33", "x-first", "x-last"]
+)
+def test_an_md5_that_is_not_exactly_32_hex_characters_is_refused(
+    share: Path,  # noqa: F811
+    md5: str,
+) -> None:
+    transport = FakeTransport({URL: BODY})
+    with pytest.raises(ValueError, match="32 hex"):
+        downloader(transport, share).download(URL, "pubmed", NAME, md5=md5)
+    assert transport.requests == []
+
+
+# Superscript two, Arabic-Indic 3 and 5, empty, text.
+ARABIC_INDIC = str.maketrans("0123456789", "".join(chr(0x660 + i) for i in range(10)))
+BAD_LENGTHS = [
+    "\xb2",
+    "3".translate(ARABIC_INDIC),
+    "",
+    "12a",
+    "5".translate(ARABIC_INDIC),
+]
+
+
+@pytest.mark.parametrize("length", BAD_LENGTHS, ids=repr)
+def test_a_non_ascii_or_malformed_content_length_on_a_206_is_a_fetch_error(
+    share: Path,  # noqa: F811
+    length: str,
+) -> None:
+    with_part(share)
+    transport = Scripted(
+        206, b"x" * 5, {"content-range": "bytes 5-9/10", "content-length": length}
+    )
+    with pytest.raises(FetchError, match="Content-Length"):
+        downloader(transport, share).download(URL, "pubmed", NAME, md5=MD5)
+
+
+@pytest.mark.parametrize(
+    "length",
+    [*BAD_LENGTHS[:4], str(len(BODY)).translate(ARABIC_INDIC)],
+    ids=repr,
+)
+def test_a_malformed_content_length_is_not_a_length_so_an_md5_less_download_is_refused(
+    share: Path,  # noqa: F811
+    length: str,
+) -> None:
+    transport = Scripted(200, BODY, {"content-length": length})
+    with pytest.raises(FetchError, match="unverifiable"):
+        downloader(transport, share).download(URL, "pubmed", NAME)
+
+
+@pytest.mark.parametrize("length", [*BAD_LENGTHS[:2], BAD_LENGTHS[3]], ids=repr)
+def test_a_malformed_content_length_does_not_stop_an_md5_verified_200(
+    share: Path,  # noqa: F811
+    length: str,
+) -> None:
+    transport = Scripted(200, BODY, {"content-length": length})
+    path = downloader(transport, share).download(URL, "pubmed", NAME, md5=MD5)
+    assert path.read_bytes() == BODY
+
+
+@pytest.mark.parametrize("length", [*BAD_LENGTHS[:2], BAD_LENGTHS[3]], ids=repr)
+def test_a_malformed_content_length_with_a_wrong_md5_is_an_integrity_error(
+    share: Path,  # noqa: F811
+    length: str,
+) -> None:
+    transport = Scripted(200, BODY, {"content-length": length})
+    with pytest.raises(IntegrityError, match="md5"):
+        downloader(transport, share).download(URL, "pubmed", NAME, md5="0" * 32)
 
 
 def test_an_existing_final_file_without_an_md5_is_returned_without_a_request(

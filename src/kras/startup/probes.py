@@ -506,7 +506,8 @@ def gather_keycloak(
             env.get("KC_HTTP_PORT", ""),
             *option_values(normalise_args([*entrypoint, *command]), "http-port"),
         ]
-        if v.isdigit()
+        # Not isdigit(): it accepts "\xb2" and other scripts, and int() then raises.
+        if re.fullmatch(r"[0-9]+", v)
     )
     return KeycloakFacts(
         command=command,

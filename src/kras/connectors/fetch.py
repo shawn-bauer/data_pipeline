@@ -74,6 +74,8 @@ DEFAULT_CHUNK = 1024 * 1024
 MD5_SIDECAR_CAP = 4096
 _MIN_PARTS = 2  # a volume and a folder inside it
 _MD5 = re.compile(r"[0-9a-fA-F]{32}")
+# Not str.isdigit(): that accepts "\xb2" and other scripts, and int() then raises ValueError.
+_DIGITS = re.compile(r"[0-9]+")
 _CONTENT_RANGE = re.compile(r"bytes ([0-9]+)-([0-9]+)/([0-9]+|\*)")
 _OK, _PARTIAL, _RANGE_NOT_SATISFIABLE = 200, 206, 416
 _VALIDATOR_CAP = 256
@@ -431,7 +433,7 @@ class Downloader:
             fh.flush()
             os.fsync(fh.fileno())
         length = response.headers.get("content-length")
-        has_length = length is not None and length.isdigit()
+        has_length = length is not None and _DIGITS.fullmatch(length) is not None
         if has_length and written - offset != int(cast(str, length)):
             raise FetchError(
                 f"{part.name}: received {written - offset} bytes, expected {length} "
@@ -473,7 +475,9 @@ def _check_partial(
             "the answer does not run to the end of the file"
         )
     length = headers.get("content-length")
-    if length is not None and (not length.isdigit() or int(length) != end - start + 1):
+    if length is not None and (
+        _DIGITS.fullmatch(length) is None or int(length) != end - start + 1
+    ):
         raise FetchError(
             f"Content-Range {start}-{end} disagrees with Content-Length {length!r}"
         )

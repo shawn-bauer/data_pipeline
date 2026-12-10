@@ -115,8 +115,9 @@ def _pubmed_doctypes() -> frozenset[DoctypeId]:
 
 
 def _mesh_doctypes() -> frozenset[DoctypeId]:
-    # MeSH descriptor files use a SYSTEM-only DOCTYPE with a dated DTD name. UNVERIFIED
-    # against a real file (no download in WU16): the owner confirms before the first load.
+    # MeSH descriptor files use a SYSTEM-only DOCTYPE with a dated DTD name. The owner
+    # verified it on 2026-12-09 against the real desc2026.xml: SYSTEM-only
+    # https://www.nlm.nih.gov/databases/dtd/nlmdescriptorrecordset_20260101.dtd
     return frozenset(
         DoctypeId(
             "DescriptorRecordSet",
@@ -131,10 +132,14 @@ def _mesh_doctypes() -> frozenset[DoctypeId]:
 # PubMed article sets 2019-2027 and MeSH descriptor sets 2024-2027, nothing else.
 NLM_DOCTYPES: frozenset[DoctypeId] = _pubmed_doctypes() | _mesh_doctypes()
 
-_NAMED_ENTITY = re.compile(rb"&(?!(?:amp|lt|gt|quot|apos);)[A-Za-z_:][-A-Za-z0-9_.:]*;")
+# Any reference name, not only ASCII ones: XML names may hold non-ASCII characters (the bytes
+# are UTF-8 here), and expat drops an undeclared reference in an attribute value silently.
+# "&#...;" numeric references are not named references and stay allowed.
+_NAME_BYTES = rb"[^\s&;<>\"'#]"
+_NAMED_ENTITY = re.compile(rb"&(?!(?:amp|lt|gt|quot|apos);)" + _NAME_BYTES + rb"+;")
 # A reference that may continue in the next chunk: "&" alone (the chunk ended right after it)
 # or "&" and the name so far.
-_PARTIAL_REF = re.compile(rb"&(?:[A-Za-z_:][-A-Za-z0-9_.:]*)?$")
+_PARTIAL_REF = re.compile(rb"&" + _NAME_BYTES + rb"*$")
 # UTF-16 and UTF-32 starts, with or without a BOM (an XML document never starts with a NUL).
 _NON_UTF8_STARTS = (b"\xff\xfe", b"\xfe\xff", b"\x00\x00", b"\x00<", b"<\x00")
 _HEAD_BYTES = 4  # the encoding is judged on the first four bytes (XML Appendix F)
@@ -311,7 +316,7 @@ class _EntityGuard:
         hit = _NAMED_ENTITY.search(data)
         if hit:
             raise XmlMalformed(
-                f"named entity reference {hit.group().decode('ascii', 'replace')!r} is not "
+                f"named entity reference {hit.group()[:64 * 4].decode('utf-8', 'replace')!r} is not "
                 "defined (the DTD is never read; only the five predefined entities and "
                 "numeric references are accepted)"
             )
@@ -320,7 +325,7 @@ class _EntityGuard:
             # Cutting it to the last _MAX_REF_NAME bytes would drop its "&", and the rest of
             # the name would never be recognised as a reference. No real name is this long.
             raise XmlMalformed(
-                f"entity reference name longer than {_MAX_REF_NAME - 1} characters"
+                f"entity reference name longer than {_MAX_REF_NAME - 1} bytes"
             )
         self._tail = partial.group() if partial else b""
 

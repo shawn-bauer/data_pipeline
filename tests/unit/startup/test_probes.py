@@ -624,6 +624,27 @@ def test_collect_facts_probes_the_configured_plain_http_ports_too(
 
 
 # traces: AC-11.4.4
+@pytest.mark.parametrize("port", ["\xb2", chr(0x663), "", "80a", chr(0x668) * 4])
+def test_collect_facts_ignores_a_non_ascii_or_malformed_plain_http_port(
+    tmp_path: Path, port: str
+) -> None:
+    """``str.isdigit()`` accepts "\\xb2" and other scripts, and ``int()`` then raised."""
+    docker = _fake_docker(
+        kc_cmd=("start", "--optimized", "--http-port", port),
+        kc_env=(f"KC_HTTP_PORT={port}",),
+    )
+    kc = _facts(tmp_path, docker).keycloak
+    assert kc.plain_http_open == ()
+    probed = sorted(
+        int(m.group(1))
+        for c in docker.calls
+        if c[:2] == ["exec", "id-keycloak"]
+        and (m := re.search(r"tcp/127.0.0.1/(\d+)", c[4]))
+    )
+    assert probed == [8080]  # only the default port is probed
+
+
+# traces: AC-11.4.4
 @pytest.mark.parametrize(
     ("kwargs", "problem"),
     [

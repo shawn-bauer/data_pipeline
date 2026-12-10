@@ -4,8 +4,11 @@
 detect-secrets (Yelp, Apache-2.0) is a pinned dev dependency. Findings print as
 ``path:line: type`` and never include the secret value. Exit 1 on any finding.
 
-Fixtures that intentionally contain fake secrets live under ``tests/fixtures/fake_secrets/``
-and are the only excluded location (see EXCLUDED_PREFIXES); a single line can also carry
+Two locations are excluded (see EXCLUDED_PREFIXES and EXCLUDED_GLOBS):
+``tests/fixtures/fake_secrets/``, which holds fixtures that intentionally contain fake
+secrets, and ``.harness/baselines/*.manifest.json``. The manifests are written by the harness,
+tracked in git as the audit record, and hold content hashes, which the entropy detectors
+report as secrets. Nothing else under ``.harness/`` is excluded. A single line can also carry
 the detect-secrets marker ``pragma: allowlist secret``. Paths are normalised relative to the
 repository root before the exclusion check, and files are scanned in batches.
 
@@ -16,12 +19,15 @@ Usage:
 
 from __future__ import annotations
 
+import fnmatch
 import json
 import subprocess
 import sys
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 EXCLUDED_PREFIXES = ("tests/fixtures/fake_secrets/", ".git/", ".venv/")
+# Path parts; only the last part may contain a wildcard (see _excluded).
+EXCLUDED_GLOBS = ((".harness", "baselines", "*.manifest.json"),)
 BATCH_SIZE = 200  # files per detect-secrets call, to stay far below ARG_MAX
 
 
@@ -48,7 +54,16 @@ def _rel(path: Path, root: Path) -> str:
 
 
 def _excluded(rel: str) -> bool:
-    return rel.startswith(EXCLUDED_PREFIXES)
+    if rel.startswith(EXCLUDED_PREFIXES):
+        return True
+    # Same depth and same leading directories as the pattern; only the file name is globbed.
+    parts = PurePosixPath(rel).parts
+    return any(
+        len(parts) == len(pattern)
+        and parts[:-1] == pattern[:-1]
+        and fnmatch.fnmatchcase(parts[-1], pattern[-1])
+        for pattern in EXCLUDED_GLOBS
+    )
 
 
 def is_excluded(path: Path | str, root: Path) -> bool:

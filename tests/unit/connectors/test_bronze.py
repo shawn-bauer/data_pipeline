@@ -263,6 +263,15 @@ def test_md5_mismatch_is_an_integrity_error(
         describe_file(raw_dir, "pubmed", name, "baseline", md5="xyz")
 
 
+@pytest.mark.parametrize(
+    "md5", ["0" * 33, "x" + "0" * 32, "0" * 32 + "x", "0" * 31], ids=repr
+)
+def test_a_malformed_md5_is_refused_by_describe_file(raw_dir: Path, md5: str) -> None:
+    (name,) = stage_pubmed(raw_dir, (1,))
+    with pytest.raises(ValueError, match="md5 must be"):
+        describe_file(raw_dir, "pubmed", name, "baseline", md5=md5)
+
+
 def test_a_sidecar_without_a_digest_is_an_error(tmp_path: Path) -> None:
     bad = tmp_path / "x.md5"
     bad.write_text("nothing here", encoding="ascii")

@@ -172,6 +172,37 @@ def test_tracked_mode_skips_gitignored_secret(tmp_path: Path) -> None:
     assert proc.returncode == 0, proc.stdout + proc.stderr
 
 
+def test_baseline_manifest_files_are_excluded(tmp_path: Path) -> None:
+    _plant(tmp_path / ".harness" / "baselines" / "x.manifest.json")
+    proc = _scan(tmp_path, ".")
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+
+
+@pytest.mark.parametrize(
+    "rel",
+    [
+        ".harness/baselines/other.json",
+        ".harness/notes.txt",
+        ".harness/baselines/sub/x.manifest.json",
+        ".harness/x.manifest.json",
+        "baselines/x.manifest.json",
+        "app/.harness/baselines/x.manifest.json",
+        "a/b/x.manifest.json",
+        ".harness/other/x.manifest.json",
+        "app/baselines/x.manifest.json",
+        "other/baselines/x.manifest.json",
+        "normal.txt",
+    ],
+)
+def test_only_baseline_manifests_are_excluded_from_the_harness_dir(
+    tmp_path: Path, rel: str
+) -> None:
+    _plant(tmp_path / rel)
+    proc = _scan(tmp_path, ".")
+    assert proc.returncode == 1
+    assert f"{rel}:1:" in proc.stdout
+
+
 def test_tracked_mode_skips_fake_secret_fixtures(tmp_path: Path) -> None:
     repo = _repo(tmp_path)
     _plant(repo / "tests" / "fixtures" / "fake_secrets" / "k.txt")

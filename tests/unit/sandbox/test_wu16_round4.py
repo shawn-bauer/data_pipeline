@@ -32,10 +32,92 @@ def test_a_300_character_reference_name_split_at_chunk_size_one_is_refused() -> 
 
 
 # traces: AC-2.5.1
+def test_a_completed_reference_followed_by_long_plain_text_parses_at_chunk_size_one() -> (
+    None
+):
+    body = b"<PubmedArticleSet>a&amp;" + b"x=1" * 100 + b"</PubmedArticleSet>"
+    events = list(iterparse(io.BytesIO(doc(body)), chunk_size=1, doctypes=NLM_DOCTYPES))
+    assert events
+
+
+# traces: AC-2.5.1
+def test_a_300_byte_non_ascii_reference_name_is_refused_with_a_bounded_message() -> (
+    None
+):
+    name = "é" * 150  # 300 bytes
+    body = b"<PubmedArticleSet>x&" + name.encode() + b";y</PubmedArticleSet>"
+    with pytest.raises(XmlMalformed) as info:
+        list(iterparse(io.BytesIO(doc(body)), chunk_size=4096, doctypes=NLM_DOCTYPES))
+    message = str(info.value)
+    assert "named entity" in message
+    assert "é" in message  # decoded, not mojibake
+    assert message.count("é") <= 128  # at most 256 bytes of the name
+    assert "�" not in message
+
+
+# traces: AC-2.5.1
+@pytest.mark.parametrize(
+    ("name", "message"),
+    [
+        ("a" * 255, "named entity"),  # the longest name the guard still names
+        ("a" * 256, "longer than"),  # one more: over the cap
+        ("é" * 127, "named entity"),  # 254 bytes: the cap counts bytes, not characters
+        ("é" * 128, "longer than"),  # 256 bytes
+    ],
+    ids=["ascii-255", "ascii-256", "utf8-254-bytes", "utf8-256-bytes"],
+)
+def test_the_reference_name_cap_at_chunk_size_one(name: str, message: str) -> None:
+    body = b"<PubmedArticleSet>x&" + name.encode() + b";y</PubmedArticleSet>"
+    with pytest.raises(XmlMalformed, match=message):
+        list(iterparse(io.BytesIO(doc(body)), chunk_size=1, doctypes=NLM_DOCTYPES))
+
+
+# traces: AC-2.5.1
+@pytest.mark.parametrize("chunk_size", [1, 2, 3, 64, 4096])
+@pytest.mark.parametrize(
+    "body",
+    [
+        '<PubmedArticleSet a="x&é;y"/>'.encode(),
+        "<PubmedArticleSet>x&é;y</PubmedArticleSet>".encode(),
+        '<PubmedArticleSet a="&日本;"/>'.encode(),
+        "<PubmedArticleSet>&Ünï-1.x;</PubmedArticleSet>".encode(),
+    ],
+    ids=["attribute", "text", "cjk-attribute", "mixed-name"],
+)
+def test_a_non_ascii_named_reference_is_refused_not_dropped(
+    body: bytes, chunk_size: int
+) -> None:
+    with pytest.raises(XmlMalformed, match="named entity"):
+        list(
+            iterparse(
+                io.BytesIO(doc(body)), chunk_size=chunk_size, doctypes=NLM_DOCTYPES
+            )
+        )
+
+
+# traces: AC-2.5.1
+@pytest.mark.parametrize("chunk_size", [1, 3, 4096])
+def test_numeric_and_predefined_references_still_parse_next_to_the_wider_guard(
+    chunk_size: int,
+) -> None:
+    body = (
+        '<PubmedArticleSet a="&amp;&lt;&gt;&quot;&apos;&#955;&#x3bb;é">'
+        "&amp; &#233; &#xE9; é</PubmedArticleSet>"
+    ).encode()
+    events = list(
+        iterparse(io.BytesIO(doc(body)), chunk_size=chunk_size, doctypes=NLM_DOCTYPES)
+    )
+    root = events[-1][1]
+    assert root.get("a") == "&<>\"'λλé"
+    assert root.text == "& é é é"
+
+
+# traces: AC-2.5.1
 @pytest.mark.parametrize(
     ("data", "raises"),
     [
         ("&foo;", True),
+        ("&a;", True),  # the shortest name
         ("&" + "a" * 70 + ";", True),
         ("&;", False),  # too short to be a reference
         ("&foo", False),  # not closed
