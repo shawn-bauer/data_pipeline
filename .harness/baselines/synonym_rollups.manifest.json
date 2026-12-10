@@ -1,0 +1,84 @@
+{
+ "artifact": "tests/golden/baselines/synonym_rollups.json",
+ "created": "2026-12-10T16:45:17+00:00",
+ "git_sha": "d6b018416be525e4b7ff77e8178fe4f0b251b1a8",
+ "key": "concept_id",
+ "ignore_columns": [],
+ "columns": [
+  "concept_id",
+  "primary_id",
+  "species"
+ ],
+ "types": {
+  "concept_id": "string",
+  "primary_id": "string",
+  "species": "int"
+ },
+ "row_count": 6,
+ "content_hash": "0afaeb722e851127",
+ "column_hashes": {
+  "concept_id": "934d703f6c60bf7f",
+  "primary_id": "757f8d3ef118b90a",
+  "species": "3758cfebb43ffb5a"
+ },
+ "column_hashes_norm": {
+  "concept_id": "934d703f6c60bf7f",
+  "primary_id": "757f8d3ef118b90a",
+  "species": "3758cfebb43ffb5a"
+ },
+ "bucket_hashes": {
+  "9": "083ed0e2bfb19f27",
+  "11": "b4c7d4478ed2d66a",
+  "12": "0eda9def6fa68421",
+  "16": "ac62ea5e58936b14",
+  "31": "e23fde3ace599a6a"
+ },
+ "row_hashes": {
+  "MESH:D002289": "1ae2e7fef062893d",
+  "MESH:D008175": "1d791d44080ae617",
+  "MESH:D009369": "049c1d27ddb05986",
+  "NCBIGene:15461": "93dc7266e448f05f",
+  "NCBIGene:16653": "c6cd7ee934961a23",
+  "NCBIGene:24525": "397fffdc5aad9dd2"
+ },
+ "row_hashes_norm": {
+  "MESH:D002289": "1ae2e7fef062893d",
+  "MESH:D008175": "1d791d44080ae617",
+  "MESH:D009369": "049c1d27ddb05986",
+  "NCBIGene:15461": "93dc7266e448f05f",
+  "NCBIGene:16653": "c6cd7ee934961a23",
+  "NCBIGene:24525": "397fffdc5aad9dd2"
+ },
+ "sample": [
+  {
+   "concept_id": "MESH:D002289",
+   "primary_id": "MONDO:0005233",
+   "species": ""
+  },
+  {
+   "concept_id": "MESH:D008175",
+   "primary_id": "MONDO:0008903",
+   "species": ""
+  },
+  {
+   "concept_id": "MESH:D009369",
+   "primary_id": "MONDO:0004992",
+   "species": ""
+  },
+  {
+   "concept_id": "NCBIGene:15461",
+   "primary_id": "HGNC:5173",
+   "species": "10090"
+  },
+  {
+   "concept_id": "NCBIGene:16653",
+   "primary_id": "HGNC:6407",
+   "species": "10090"
+  },
+  {
+   "concept_id": "NCBIGene:24525",
+   "primary_id": "HGNC:6407",
+   "species": "10116"
+  }
+ ]
+}

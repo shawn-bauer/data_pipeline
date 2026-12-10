@@ -1,0 +1,103 @@
+{
+ "artifact": "tests/golden/baselines/synonym_overrides.json",
+ "created": "2026-12-10T16:45:25+00:00",
+ "git_sha": "d6b018416be525e4b7ff77e8178fe4f0b251b1a8",
+ "key": "form",
+ "ignore_columns": [],
+ "columns": [
+  "applied",
+  "approved_by",
+  "approved_on",
+  "effect",
+  "form",
+  "id",
+  "kind",
+  "reason",
+  "species"
+ ],
+ "types": {
+  "applied": "string",
+  "approved_by": "string",
+  "approved_on": "datetime",
+  "effect": "string",
+  "form": "string",
+  "id": "string",
+  "kind": "string",
+  "reason": "string",
+  "species": "int"
+ },
+ "row_count": 3,
+ "content_hash": "2ed941ec555e6b30",
+ "column_hashes": {
+  "applied": "f215d069424045f9",
+  "approved_by": "5bc1dd18299a6c6d",
+  "approved_on": "f27b472fef5bdf79",
+  "effect": "85086b7aff6e8a5a",
+  "form": "259479e8d09c5bfa",
+  "id": "074fb5747e9081cf",
+  "kind": "b08ea2656a2634b4",
+  "reason": "aedcb7136ecb8b53",
+  "species": "fc9541f332fb0da1"
+ },
+ "column_hashes_norm": {
+  "applied": "f215d069424045f9",
+  "approved_by": "5bc1dd18299a6c6d",
+  "approved_on": "f27b472fef5bdf79",
+  "effect": "85086b7aff6e8a5a",
+  "form": "259479e8d09c5bfa",
+  "id": "074fb5747e9081cf",
+  "kind": "b08ea2656a2634b4",
+  "reason": "aedcb7136ecb8b53",
+  "species": "fc9541f332fb0da1"
+ },
+ "bucket_hashes": {
+  "28": "3666232a0e0f6281",
+  "38": "afd73910117a6b16",
+  "44": "cbb98ed69c5eef96"
+ },
+ "row_hashes": {
+  "p21 ras protein": "d753f1360438a6bd",
+  "ras1": "884ae4510ac2125a",
+  "kras2": "260994130358cbc4"
+ },
+ "row_hashes_norm": {
+  "p21 ras protein": "d753f1360438a6bd",
+  "ras1": "884ae4510ac2125a",
+  "kras2": "260994130358cbc4"
+ },
+ "sample": [
+  {
+   "applied": "True",
+   "approved_by": "owner",
+   "approved_on": "2026-12-10",
+   "effect": "removed 1 contribution(s)",
+   "form": "p21 ras protein",
+   "id": "",
+   "kind": "suppress",
+   "reason": "obsolete name",
+   "species": "0"
+  },
+  {
+   "applied": "True",
+   "approved_by": "owner",
+   "approved_on": "2026-12-10",
+   "effect": "moved 1 contribution(s) to HGNC:5173",
+   "form": "ras1",
+   "id": "HGNC:5173",
+   "kind": "map",
+   "reason": "HRAS is the usual reading",
+   "species": "0"
+  },
+  {
+   "applied": "False",
+   "approved_by": "owner",
+   "approved_on": "2026-12-10",
+   "effect": "not contested between candidates including this id",
+   "form": "kras2",
+   "id": "HGNC:6407",
+   "kind": "resolve",
+   "reason": "not contested",
+   "species": "0"
+  }
+ ]
+}
