@@ -1,0 +1,7 @@
+[terminology]
+# Pinned fixture (WU17): one override of each kind, so the pinned hashes cover the shape.
+synonym_overrides = [
+  { kind = "map", form = "K-Ras", id = "HGNC:6407", species = 10090, reason = "mouse Kras form", approved_by = "Réviseur", approved_on = "2026-12-10" },
+  { kind = "suppress", form = "NS", id = "", species = 0, reason = "too short", approved_by = "Réviseur", approved_on = "2026-12-10" },
+  { kind = "resolve", form = "ras", id = "HGNC:6407", species = 0, reason = "collision", approved_by = "Réviseur", approved_on = "2026-12-10" },
+]

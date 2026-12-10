@@ -1,0 +1,32 @@
+[
+  {
+    "concept_id": "MESH:D002289",
+    "primary_id": "MONDO:0005233",
+    "species": null
+  },
+  {
+    "concept_id": "MESH:D008175",
+    "primary_id": "MONDO:0008903",
+    "species": null
+  },
+  {
+    "concept_id": "MESH:D009369",
+    "primary_id": "MONDO:0004992",
+    "species": null
+  },
+  {
+    "concept_id": "NCBIGene:15461",
+    "primary_id": "HGNC:5173",
+    "species": 10090
+  },
+  {
+    "concept_id": "NCBIGene:16653",
+    "primary_id": "HGNC:6407",
+    "species": 10090
+  },
+  {
+    "concept_id": "NCBIGene:24525",
+    "primary_id": "HGNC:6407",
+    "species": 10116
+  }
+]

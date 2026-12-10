@@ -1,0 +1,86 @@
+[
+  {
+    "concept_id": "CHEMBL9202",
+    "forms": "4",
+    "line": "adagrasib, krazati, mrtx-849, mrtx849",
+    "species": ""
+  },
+  {
+    "concept_id": "MONDO:0004992",
+    "forms": "4",
+    "line": "cancer, malignancy, malignant neoplasm, neoplasms",
+    "species": ""
+  },
+  {
+    "concept_id": "CHEMBL9204",
+    "forms": "2",
+    "line": "chembl9204, d3s-001",
+    "species": ""
+  },
+  {
+    "concept_id": "NCBIGene:99999",
+    "forms": "2",
+    "line": "fakegene1, synthetic gene without a human ortholog in hgnc",
+    "species": "10090"
+  },
+  {
+    "concept_id": "HGNC:5173",
+    "forms": "8",
+    "line": "hras, c-ha-ras, h-ras, ha-ras, harvey rat sarcoma virus oncogene, harvey-ras, hras proto-oncogene\\, gtpase, hras1",
+    "species": "9606,10090"
+  },
+  {
+    "concept_id": "HGNC:6407",
+    "forms": "10",
+    "line": "kras, c-ki-ras, k-ras, ki-ras, kirsten rat sarcoma viral oncogene homolog, kras proto-oncogene\\, gtpase, kras1, kras2, rask2, v-ki-ras2 kirsten rat sarcoma viral oncogene homolog",
+    "species": "9606,10090,10116"
+  },
+  {
+    "concept_id": "MONDO:0008903",
+    "forms": "5",
+    "line": "lung cancer, cancer of lung, lung neoplasm, lung neoplasms, pulmonary neoplasms",
+    "species": ""
+  },
+  {
+    "concept_id": "MONDO:0005233",
+    "forms": "5",
+    "line": "non-small cell lung carcinoma, carcinoma\\, non-small-cell lung, carcinomas\\, non-small-cell lung, non-small cell lung cancer, nsclc",
+    "species": ""
+  },
+  {
+    "concept_id": "HGNC:7989",
+    "forms": "4",
+    "line": "nras, n-ras, nras proto-oncogene\\, gtpase, nras1",
+    "species": "9606"
+  },
+  {
+    "concept_id": "MESH:D016283",
+    "forms": "2",
+    "line": "proto-oncogene proteins p21(ras), p21 ras protein",
+    "species": ""
+  },
+  {
+    "concept_id": "MONDO:0100001",
+    "forms": "2",
+    "line": "ras-associated syndrome, ras syndrome",
+    "species": ""
+  },
+  {
+    "concept_id": "CHEMBL9201",
+    "forms": "5",
+    "line": "sotorasib, amg 510, amg-510, lumakras, lumykras",
+    "species": ""
+  },
+  {
+    "concept_id": "HGNC:11998",
+    "forms": "5",
+    "line": "tp53, lfs1, p53, tumor protein p53, tumor suppressor p53",
+    "species": "9606"
+  },
+  {
+    "concept_id": "CHEMBL9203",
+    "forms": "3",
+    "line": "trametinib, gsk1120212, mekinist",
+    "species": ""
+  }
+]

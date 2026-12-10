@@ -1,0 +1,18 @@
+[
+  {
+    "candidate_id": "HGNC:5173",
+    "form": "ras1",
+    "source_id": "HGNC:5173",
+    "species": 9606,
+    "vocab": "hgnc",
+    "vocab_version": "2026-10-01"
+  },
+  {
+    "candidate_id": "HGNC:7989",
+    "form": "ras1",
+    "source_id": "HGNC:7989",
+    "species": 9606,
+    "vocab": "hgnc",
+    "vocab_version": "2026-10-01"
+  }
+]

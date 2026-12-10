@@ -21,8 +21,10 @@ PINNED_DIR = REPO_ROOT / "tests" / "fixtures" / "config_pinned"
 # "100.0"), exponent forms ("2E+1", "1E-12"), a negative zero ("-0.00") and non-ASCII NFC
 # text ("révisé", role "Réviseur"). Changing canonicalization changes these on purpose.
 PINNED_CONFIG_VERSION = (
-    "sha256:b15907e787581bb8461bafc147e50a0ca4adfe3e1801cbb8966b8e9b65144a7d"
+    "sha256:61951e1376f21a8f2db0bdbae4b4415226a732dd7a2ca30155015d524606c4b2"
 )
+# WU17 re-pin: the new `terminology` section (terminology.synonym_overrides, three sample
+# overrides in the fixture) changes the overall config version and nothing else.
 # WU16 re-pin: the fixture gained operations.raw_download_path and operations.archive_path
 # (two new required schema keys), which changes the overall config version and nothing else
 # (the roles, access-audit and budgets-section pins below are unchanged).

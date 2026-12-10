@@ -1,0 +1,7 @@
+#tax_id	GeneID	Symbol	LocusTag	Synonyms	dbXrefs	chromosome	map_location	description	type_of_gene	Symbol_from_nomenclature_authority	Full_name_from_nomenclature_authority	Nomenclature_status	Other_designations	Modification_date	Feature_type
+9606	3845	KRAS	-	C-K-RAS|KRAS1|KRAS2|NS|NS3|RASK2	MIM:190070|HGNC:HGNC:6407|Ensembl:ENSG00000133703	12	12p12.1	KRAS proto-oncogene, GTPase	protein-coding	KRAS	KRAS proto-oncogene, GTPase	O	GTPase KRas	20261101	-
+10090	16653	Kras	-	K-Ras|Ki-ras|Kras2|c-Ki-ras	MGI:MGI:96680|Ensembl:ENSMUSG00000030265	6	6 G3|6 59.0 cM	Kirsten rat sarcoma viral oncogene homolog	protein-coding	Kras	Kirsten rat sarcoma viral oncogene homolog	O	GTPase KRas	20261101	-
+10090	15461	Hras	-	Ha-ras|Harvey-ras|c-Ha-ras	MGI:MGI:96224|Ensembl:ENSMUSG00000025499	7	7 F5	Harvey rat sarcoma virus oncogene	protein-coding	Hras	Harvey rat sarcoma virus oncogene	O	GTPase HRas	20261101	-
+10116	24525	Kras	-	Kras2|Ki-ras	RGD:RGD:2977|Ensembl:ENSRNOG00000010803	4	4q43	KRAS proto-oncogene, GTPase	protein-coding	Kras	KRAS proto-oncogene, GTPase	O	GTPase KRas	20261101	-
+10090	99999	Fakegene1	-	-	MGI:MGI:9999999	1	1 A1	synthetic gene without a human ortholog in HGNC	protein-coding	-	-	-	-	20261101	-
+9031	770000	KRAS	-	-	-	-	-	chicken gene outside the loaded species	protein-coding	-	-	-	-	20261101	-

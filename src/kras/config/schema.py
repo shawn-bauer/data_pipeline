@@ -403,6 +403,37 @@ _ABS_PATH_RE = re.compile(r"/(?:(?!\.\.?(?:/|$))[^/]+/)*(?!\.\.?$)[^/]+")
 _FRACTION = Dec(min=_D(0), max=_D(1))
 _MONEY = Dec(min=_D(0))
 
+# A standard concept ID as the terminology service writes it (HGNC:6407, NCBIGene:16653,
+# MONDO:0005233, MESH:D009369, CHEMBL4535757). Whether the ID exists in the pinned
+# vocabularies is checked when the synonym file is generated, not here.
+_CONCEPT_ID_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,63}")
+
+
+def _check_synonym_override(v: dict[str, Any]) -> list[str]:
+    """One manual synonym override (WU17). ``species`` 0 means "not scoped to a species"."""
+    problems: list[str] = []
+    form: str = v["form"]
+    if form != " ".join(form.split()):
+        problems.append("form must have single spaces and no leading or trailing space")
+    if "=>" in form or form.startswith("#"):
+        problems.append("form must not contain '=>' or start with '#'")
+    if v["kind"] in ("map", "resolve") and not v["id"]:
+        problems.append(f"kind {v['kind']!r} needs an id")
+    if v["species"] and v["kind"] != "map":
+        problems.append("species applies to kind 'map' only")
+    return problems
+
+
+def _check_terminology(v: dict[str, Any]) -> list[str]:
+    seen: set[tuple[str, str, str, int]] = set()
+    problems: list[str] = []
+    for i, o in enumerate(v["synonym_overrides"]):
+        key = (o["kind"], " ".join(o["form"].casefold().split()), o["id"], o["species"])
+        if key in seen:
+            problems.append(f"synonym_overrides[{i}]: duplicate override {key[:3]!r}")
+        seen.add(key)
+    return problems
+
 
 def _check_budgets(v: dict[str, Any]) -> list[str]:
     try:
@@ -521,6 +552,28 @@ SCHEMA = Table(
                 "path2_precision_sample_size": Int(min=1),
                 "path2_precision_min": _FRACTION,
             }
+        ),
+        # --- terminology --------------------------------------------- [P0] AC-11.5.2 (WU17)
+        "terminology": Table(
+            {
+                # Owner/curator-maintained manual overrides of the generated synonym file
+                # (owner decision 2026-12-10). Empty until a curator adds one.
+                "synonym_overrides": ListOf(
+                    Table(
+                        {
+                            "kind": Choice(("map", "suppress", "resolve")),
+                            "form": Str(max_len=200),
+                            "id": Str(_CONCEPT_ID_RE, allow_empty=True),
+                            "species": Int(min=0),
+                            "reason": Str(max_len=500),
+                            "approved_by": Str(max_len=200),
+                            "approved_on": IsoDate(),
+                        },
+                        check=_check_synonym_override,
+                    )
+                ),
+            },
+            check=_check_terminology,
         ),
         # --- fact_types ---------------------------------------------- [P0] AC-10.1.5
         "fact_types": Table(

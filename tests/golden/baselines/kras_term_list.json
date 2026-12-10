@@ -1,0 +1,546 @@
+[
+  {
+    "entity_id": "CHEMBL9202",
+    "kind": "compound",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "chembl@ChEMBL_99",
+    "species": null,
+    "term": "ADAGRASIB"
+  },
+  {
+    "entity_id": "CHEMBL9201",
+    "kind": "compound",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "chembl@ChEMBL_99",
+    "species": null,
+    "term": "AMG 510"
+  },
+  {
+    "entity_id": "CHEMBL9201",
+    "kind": "compound",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "chembl@ChEMBL_99",
+    "species": null,
+    "term": "AMG-510"
+  },
+  {
+    "entity_id": "HGNC:6407",
+    "kind": "gene_alias",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "ncbi_gene@2026-12-01",
+    "species": 10090,
+    "term": "c-Ki-ras"
+  },
+  {
+    "entity_id": "p.Gly12Ala",
+    "kind": "variant",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "hgvs",
+    "species": null,
+    "term": "G12A"
+  },
+  {
+    "entity_id": "p.Gly12Cys",
+    "kind": "variant",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "hgvs",
+    "species": null,
+    "term": "G12C"
+  },
+  {
+    "entity_id": "p.Gly12Asp",
+    "kind": "variant",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "hgvs",
+    "species": null,
+    "term": "G12D"
+  },
+  {
+    "entity_id": "p.Gly12Arg",
+    "kind": "variant",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "hgvs",
+    "species": null,
+    "term": "G12R"
+  },
+  {
+    "entity_id": "p.Gly12Ser",
+    "kind": "variant",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "hgvs",
+    "species": null,
+    "term": "G12S"
+  },
+  {
+    "entity_id": "p.Gly12Val",
+    "kind": "variant",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "hgvs",
+    "species": null,
+    "term": "G12V"
+  },
+  {
+    "entity_id": "p.Gly13Asp",
+    "kind": "variant",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "hgvs",
+    "species": null,
+    "term": "G13D"
+  },
+  {
+    "entity_id": "p.Gln61Arg",
+    "kind": "variant",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "hgvs",
+    "species": null,
+    "term": "Gln61Arg"
+  },
+  {
+    "entity_id": "p.Gln61His",
+    "kind": "variant",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "hgvs",
+    "species": null,
+    "term": "Gln61His"
+  },
+  {
+    "entity_id": "p.Gln61Leu",
+    "kind": "variant",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "hgvs",
+    "species": null,
+    "term": "Gln61Leu"
+  },
+  {
+    "entity_id": "p.Gly12Ala",
+    "kind": "variant",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "hgvs",
+    "species": null,
+    "term": "Gly12Ala"
+  },
+  {
+    "entity_id": "p.Gly12Arg",
+    "kind": "variant",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "hgvs",
+    "species": null,
+    "term": "Gly12Arg"
+  },
+  {
+    "entity_id": "p.Gly12Asp",
+    "kind": "variant",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "hgvs",
+    "species": null,
+    "term": "Gly12Asp"
+  },
+  {
+    "entity_id": "p.Gly12Cys",
+    "kind": "variant",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "hgvs",
+    "species": null,
+    "term": "Gly12Cys"
+  },
+  {
+    "entity_id": "p.Gly12Ser",
+    "kind": "variant",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "hgvs",
+    "species": null,
+    "term": "Gly12Ser"
+  },
+  {
+    "entity_id": "p.Gly12Val",
+    "kind": "variant",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "hgvs",
+    "species": null,
+    "term": "Gly12Val"
+  },
+  {
+    "entity_id": "p.Gly13Asp",
+    "kind": "variant",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "hgvs",
+    "species": null,
+    "term": "Gly13Asp"
+  },
+  {
+    "entity_id": "HGNC:6407",
+    "kind": "gene_alias",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "hgnc@2026-10-01",
+    "species": 9606,
+    "term": "K-RAS"
+  },
+  {
+    "entity_id": "HGNC:6407",
+    "kind": "gene_alias",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "ncbi_gene@2026-12-01",
+    "species": 10090,
+    "term": "K-Ras"
+  },
+  {
+    "entity_id": "HGNC:6407",
+    "kind": "gene_alias",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "hgnc@2026-10-01",
+    "species": 9606,
+    "term": "KI-RAS"
+  },
+  {
+    "entity_id": "HGNC:6407",
+    "kind": "gene_alias",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "ncbi_gene@2026-12-01",
+    "species": 10090,
+    "term": "Ki-ras"
+  },
+  {
+    "entity_id": "HGNC:6407",
+    "kind": "gene_alias",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "ncbi_gene@2026-12-01",
+    "species": 10116,
+    "term": "Ki-ras"
+  },
+  {
+    "entity_id": "HGNC:6407",
+    "kind": "gene_alias",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "hgnc@2026-10-01",
+    "species": 9606,
+    "term": "Kirsten rat sarcoma viral oncogene homolog"
+  },
+  {
+    "entity_id": "HGNC:6407",
+    "kind": "gene_alias",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "ncbi_gene@2026-12-01",
+    "species": 10090,
+    "term": "Kirsten rat sarcoma viral oncogene homolog"
+  },
+  {
+    "entity_id": "HGNC:6407",
+    "kind": "gene_symbol",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "hgnc@2026-10-01",
+    "species": 9606,
+    "term": "KRAS"
+  },
+  {
+    "entity_id": "HGNC:6407",
+    "kind": "gene_symbol",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "ncbi_gene@2026-12-01",
+    "species": 10090,
+    "term": "Kras"
+  },
+  {
+    "entity_id": "HGNC:6407",
+    "kind": "gene_symbol",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "ncbi_gene@2026-12-01",
+    "species": 10116,
+    "term": "Kras"
+  },
+  {
+    "entity_id": "HGNC:6407",
+    "kind": "gene_alias",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "hgnc@2026-10-01",
+    "species": 9606,
+    "term": "KRAS proto-oncogene, GTPase"
+  },
+  {
+    "entity_id": "HGNC:6407",
+    "kind": "gene_alias",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "ncbi_gene@2026-12-01",
+    "species": 10116,
+    "term": "KRAS proto-oncogene, GTPase"
+  },
+  {
+    "entity_id": "HGNC:6407",
+    "kind": "gene_alias",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "hgnc@2026-10-01",
+    "species": 9606,
+    "term": "KRAS1"
+  },
+  {
+    "entity_id": "HGNC:6407",
+    "kind": "gene_alias",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "hgnc@2026-10-01",
+    "species": 9606,
+    "term": "KRAS2"
+  },
+  {
+    "entity_id": "HGNC:6407",
+    "kind": "gene_alias",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "ncbi_gene@2026-12-01",
+    "species": 10090,
+    "term": "Kras2"
+  },
+  {
+    "entity_id": "HGNC:6407",
+    "kind": "gene_alias",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "ncbi_gene@2026-12-01",
+    "species": 10116,
+    "term": "Kras2"
+  },
+  {
+    "entity_id": "CHEMBL9202",
+    "kind": "compound",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "chembl@ChEMBL_99",
+    "species": null,
+    "term": "Krazati"
+  },
+  {
+    "entity_id": "CHEMBL9201",
+    "kind": "compound",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "chembl@ChEMBL_99",
+    "species": null,
+    "term": "Lumakras"
+  },
+  {
+    "entity_id": "CHEMBL9201",
+    "kind": "compound",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "chembl@ChEMBL_99",
+    "species": null,
+    "term": "Lumykras"
+  },
+  {
+    "entity_id": "CHEMBL9202",
+    "kind": "compound",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "chembl@ChEMBL_99",
+    "species": null,
+    "term": "MRTX-849"
+  },
+  {
+    "entity_id": "CHEMBL9202",
+    "kind": "compound",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "chembl@ChEMBL_99",
+    "species": null,
+    "term": "MRTX849"
+  },
+  {
+    "entity_id": "p.Gly12Ala",
+    "kind": "variant",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "hgvs",
+    "species": null,
+    "term": "p.G12A"
+  },
+  {
+    "entity_id": "p.Gly12Cys",
+    "kind": "variant",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "hgvs",
+    "species": null,
+    "term": "p.G12C"
+  },
+  {
+    "entity_id": "p.Gly12Asp",
+    "kind": "variant",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "hgvs",
+    "species": null,
+    "term": "p.G12D"
+  },
+  {
+    "entity_id": "p.Gly12Arg",
+    "kind": "variant",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "hgvs",
+    "species": null,
+    "term": "p.G12R"
+  },
+  {
+    "entity_id": "p.Gly12Ser",
+    "kind": "variant",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "hgvs",
+    "species": null,
+    "term": "p.G12S"
+  },
+  {
+    "entity_id": "p.Gly12Val",
+    "kind": "variant",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "hgvs",
+    "species": null,
+    "term": "p.G12V"
+  },
+  {
+    "entity_id": "p.Gly13Asp",
+    "kind": "variant",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "hgvs",
+    "species": null,
+    "term": "p.G13D"
+  },
+  {
+    "entity_id": "p.Gln61Arg",
+    "kind": "variant",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "hgvs",
+    "species": null,
+    "term": "p.Gln61Arg"
+  },
+  {
+    "entity_id": "p.Gln61His",
+    "kind": "variant",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "hgvs",
+    "species": null,
+    "term": "p.Gln61His"
+  },
+  {
+    "entity_id": "p.Gln61Leu",
+    "kind": "variant",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "hgvs",
+    "species": null,
+    "term": "p.Gln61Leu"
+  },
+  {
+    "entity_id": "p.Gly12Ala",
+    "kind": "variant",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "hgvs",
+    "species": null,
+    "term": "p.Gly12Ala"
+  },
+  {
+    "entity_id": "p.Gly12Arg",
+    "kind": "variant",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "hgvs",
+    "species": null,
+    "term": "p.Gly12Arg"
+  },
+  {
+    "entity_id": "p.Gly12Asp",
+    "kind": "variant",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "hgvs",
+    "species": null,
+    "term": "p.Gly12Asp"
+  },
+  {
+    "entity_id": "p.Gly12Cys",
+    "kind": "variant",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "hgvs",
+    "species": null,
+    "term": "p.Gly12Cys"
+  },
+  {
+    "entity_id": "p.Gly12Ser",
+    "kind": "variant",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "hgvs",
+    "species": null,
+    "term": "p.Gly12Ser"
+  },
+  {
+    "entity_id": "p.Gly12Val",
+    "kind": "variant",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "hgvs",
+    "species": null,
+    "term": "p.Gly12Val"
+  },
+  {
+    "entity_id": "p.Gly13Asp",
+    "kind": "variant",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "hgvs",
+    "species": null,
+    "term": "p.Gly13Asp"
+  },
+  {
+    "entity_id": "p.Gln61His",
+    "kind": "variant",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "hgvs",
+    "species": null,
+    "term": "p.Q61H"
+  },
+  {
+    "entity_id": "p.Gln61Leu",
+    "kind": "variant",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "hgvs",
+    "species": null,
+    "term": "p.Q61L"
+  },
+  {
+    "entity_id": "p.Gln61Arg",
+    "kind": "variant",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "hgvs",
+    "species": null,
+    "term": "p.Q61R"
+  },
+  {
+    "entity_id": "p.Gln61His",
+    "kind": "variant",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "hgvs",
+    "species": null,
+    "term": "Q61H"
+  },
+  {
+    "entity_id": "p.Gln61Leu",
+    "kind": "variant",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "hgvs",
+    "species": null,
+    "term": "Q61L"
+  },
+  {
+    "entity_id": "p.Gln61Arg",
+    "kind": "variant",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "hgvs",
+    "species": null,
+    "term": "Q61R"
+  },
+  {
+    "entity_id": "HGNC:6407",
+    "kind": "gene_alias",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "hgnc@2026-10-01",
+    "species": 9606,
+    "term": "RASK2"
+  },
+  {
+    "entity_id": "CHEMBL9201",
+    "kind": "compound",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "chembl@ChEMBL_99",
+    "species": null,
+    "term": "SOTORASIB"
+  },
+  {
+    "entity_id": "HGNC:6407",
+    "kind": "gene_alias",
+    "list_version": "kras-terms-6cfd6c8789595545",
+    "source": "hgnc@2026-10-01",
+    "species": 9606,
+    "term": "v-Ki-ras2 Kirsten rat sarcoma viral oncogene homolog"
+  }
+]

@@ -1,0 +1,67 @@
+{
+  "responseHeader": {"status": 0, "QTime": 1},
+  "response": {
+    "numFound": 5,
+    "start": 0,
+    "docs": [
+      {
+        "hgnc_id": "HGNC:6407",
+        "symbol": "KRAS",
+        "name": "KRAS proto-oncogene, GTPase",
+        "status": "Approved",
+        "locus_group": "protein-coding gene",
+        "alias_symbol": ["K-RAS", "KI-RAS", "KRAS2", "RASK2"],
+        "alias_name": ["Kirsten rat sarcoma viral oncogene homolog"],
+        "prev_symbol": ["KRAS1"],
+        "prev_name": ["v-Ki-ras2 Kirsten rat sarcoma viral oncogene homolog"],
+        "entrez_id": "3845",
+        "ensembl_gene_id": "ENSG00000133703",
+        "uniprot_ids": ["P01116"],
+        "omim_id": ["190070"],
+        "mgd_id": ["MGI:96680"]
+      },
+      {
+        "hgnc_id": "HGNC:5173",
+        "symbol": "HRAS",
+        "name": "HRas proto-oncogene, GTPase",
+        "status": "Approved",
+        "locus_group": "protein-coding gene",
+        "alias_symbol": ["H-RAS", "HRAS1", "RAS1"],
+        "entrez_id": "3265",
+        "ensembl_gene_id": "ENSG00000174775",
+        "uniprot_ids": ["P01112"],
+        "omim_id": ["190020"],
+        "mgd_id": ["MGI:96224"]
+      },
+      {
+        "hgnc_id": "HGNC:7989",
+        "symbol": "NRAS",
+        "name": "NRAS proto-oncogene, GTPase",
+        "status": "Approved",
+        "locus_group": "protein-coding gene",
+        "alias_symbol": ["N-RAS", "NRAS1", "RAS1"],
+        "entrez_id": "4893",
+        "ensembl_gene_id": "ENSG00000213281",
+        "uniprot_ids": ["P01111"]
+      },
+      {
+        "hgnc_id": "HGNC:11998",
+        "symbol": "TP53",
+        "name": "tumor protein p53",
+        "status": "Approved",
+        "locus_group": "protein-coding gene",
+        "alias_symbol": ["p53", "LFS1"],
+        "alias_name": ["tumor suppressor p53"],
+        "entrez_id": "7157",
+        "uniprot_ids": ["P04637"]
+      },
+      {
+        "hgnc_id": "HGNC:99001",
+        "symbol": "KRAS3P",
+        "name": "symbol withdrawn, see HGNC:6407",
+        "status": "Symbol Withdrawn",
+        "locus_group": "withdrawn"
+      }
+    ]
+  }
+}

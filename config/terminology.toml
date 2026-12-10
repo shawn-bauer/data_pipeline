@@ -1,0 +1,17 @@
+[terminology]
+# Manual overrides of the generated search synonym file (WU17, owner decision 2026-12-10).
+# Maintained by the owner or a curator; every change is versioned and audited like the rest of
+# the configuration. Empty until one is needed. Each entry is a table:
+#   kind        "map"      pin a surface form to one ID (species = taxid limits it to forms
+#                          recorded for that species; 0 = any)
+#               "suppress" never export the form (id limits it to one ID; "" = every ID)
+#               "resolve"  settle a collision between several IDs in favour of `id`
+#   form        the surface form, single-spaced; matched case-insensitively
+#   id          the standard ID (HGNC:6407, MONDO:0005233, ...); must exist in the pinned
+#               vocabularies when the file is generated, otherwise generation fails
+#   species     NCBI taxon id (kind "map" only), else 0
+#   reason, approved_by, approved_on (YYYY-MM-DD): why, and who agreed
+# Example (not active):
+#   { kind = "resolve", form = "ras", id = "HGNC:6407", species = 0,
+#     reason = "example", approved_by = "owner", approved_on = "2026-12-10" }
+synonym_overrides = []

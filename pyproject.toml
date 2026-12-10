@@ -7,7 +7,12 @@ name = "kras"
 version = "0.1.0"
 description = "Scientific knowledge curation and semantic search (KRAS pilot foundations)"
 requires-python = ">=3.11,<3.12"
-dependencies = []  # no runtime dependencies: tomllib and a hand-written strict validator (Q3)
+# The only runtime dependency is the Postgres driver (WU17, owner decision 2026-12-10); config
+# validation stays on tomllib and a hand-written strict validator (Q3). Pinned exactly and
+# hash-locked in uv.lock.
+dependencies = [
+    "psycopg[binary]==3.3.10",
+]
 
 [dependency-groups]
 dev = [

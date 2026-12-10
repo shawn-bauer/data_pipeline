@@ -1,0 +1,51 @@
+format-version: 1.2
+data-version: releases/2026-12-01
+ontology: mondo
+
+[Term]
+id: MONDO:0004992
+name: cancer
+synonym: "malignant neoplasm" EXACT []
+synonym: "tumor" BROAD []
+synonym: "benign neoplasm" RELATED []
+xref: MESH:D009369 {source="MONDO:equivalentTo"}
+
+[Term]
+id: MONDO:0008903
+name: lung cancer
+synonym: "lung neoplasm" EXACT []
+synonym: "pulmonary \"carcinoma\" group" NARROW []
+synonym: "lung carcinoma" NARROW [MONDO:equivalentTo]
+is_a: MONDO:0004992 ! cancer
+xref: MESH:D008175 {source="MONDO:equivalentTo"}
+xref: NCIT:C7377 {source="MONDO:equivalentTo"}
+
+[Term]
+id: MONDO:0005233
+name: non-small cell lung carcinoma
+synonym: "NSCLC" EXACT []
+synonym: "non-small cell lung cancer" EXACT []
+synonym: "lung adenocarcinoma" NARROW []
+is_a: MONDO:0008903 ! lung cancer
+xref: MESH:D002289 {source="MONDO:equivalentTo"}
+
+[Term]
+id: MONDO:0100001
+name: RAS-associated syndrome
+synonym: "RAS syndrome" EXACT []
+xref: MESH:D016283 {source="MONDO:relatedTo"}
+
+[Term]
+id: MONDO:0099999
+name: obsolete lung tumour
+is_obsolete: true
+replaced_by: MONDO:0008903
+synonym: "lung tumour" EXACT []
+
+[Term]
+id: UBERON:0002048
+name: lung
+
+[Typedef]
+id: part_of
+name: part of

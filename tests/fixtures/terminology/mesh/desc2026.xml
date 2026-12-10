@@ -1,0 +1,42 @@
+<?xml version="1.0"?>
+<!DOCTYPE DescriptorRecordSet SYSTEM "https://www.nlm.nih.gov/databases/dtd/nlmdescriptorrecordset_20260101.dtd">
+<DescriptorRecordSet LanguageCode="eng">
+<DescriptorRecord DescriptorClass="1">
+<DescriptorUI>D009369</DescriptorUI>
+<DescriptorName><String>Neoplasms</String></DescriptorName>
+<TreeNumberList><TreeNumber>C04</TreeNumber></TreeNumberList>
+<ConceptList>
+<Concept PreferredConceptYN="Y"><ConceptUI>M0015230</ConceptUI><ConceptName><String>Neoplasms</String></ConceptName>
+<TermList><Term ConceptPreferredTermYN="Y"><TermUI>T000001</TermUI><String>Neoplasms</String></Term><Term><TermUI>T000002</TermUI><String>Cancer</String></Term><Term><TermUI>T000003</TermUI><String>Malignancy</String></Term></TermList></Concept>
+<Concept PreferredConceptYN="N"><ConceptUI>M0015231</ConceptUI><ConceptName><String>Benign Neoplasms</String></ConceptName>
+<TermList><Term ConceptPreferredTermYN="Y"><TermUI>T000004</TermUI><String>Benign Tumors</String></Term></TermList></Concept>
+</ConceptList>
+</DescriptorRecord>
+<DescriptorRecord DescriptorClass="1">
+<DescriptorUI>D008175</DescriptorUI>
+<DescriptorName><String>Lung Neoplasms</String></DescriptorName>
+<TreeNumberList><TreeNumber>C04.588.100</TreeNumber><TreeNumber>C08.381.540</TreeNumber></TreeNumberList>
+<ConceptList>
+<Concept PreferredConceptYN="Y"><ConceptUI>M0013130</ConceptUI><ConceptName><String>Lung Neoplasms</String></ConceptName>
+<TermList><Term ConceptPreferredTermYN="Y"><TermUI>T000005</TermUI><String>Lung Neoplasms</String></Term><Term><TermUI>T000006</TermUI><String>Cancer of Lung</String></Term><Term><TermUI>T000007</TermUI><String>Pulmonary Neoplasms</String></Term></TermList></Concept>
+</ConceptList>
+</DescriptorRecord>
+<DescriptorRecord DescriptorClass="1">
+<DescriptorUI>D002289</DescriptorUI>
+<DescriptorName><String>Carcinoma, Non-Small-Cell Lung</String></DescriptorName>
+<TreeNumberList><TreeNumber>C04.588.100.200</TreeNumber><TreeNumber>C08.381.540.140</TreeNumber></TreeNumberList>
+<ConceptList>
+<Concept PreferredConceptYN="Y"><ConceptUI>M0003800</ConceptUI><ConceptName><String>Carcinoma, Non-Small-Cell Lung</String></ConceptName>
+<TermList><Term ConceptPreferredTermYN="Y"><TermUI>T000008</TermUI><String>Carcinoma, Non-Small-Cell Lung</String></Term><Term><TermUI>T000009</TermUI><String>Non-Small Cell Lung Cancer</String></Term><Term><TermUI>T000010</TermUI><String>NSCLC</String></Term><Term><TermUI>T000013</TermUI><String>Carcinomas, Non-Small-Cell Lung</String></Term></TermList></Concept>
+</ConceptList>
+</DescriptorRecord>
+<DescriptorRecord DescriptorClass="1">
+<DescriptorUI>D016283</DescriptorUI>
+<DescriptorName><String>Proto-Oncogene Proteins p21(ras)</String></DescriptorName>
+<TreeNumberList><TreeNumber>D12.776.624.700</TreeNumber></TreeNumberList>
+<ConceptList>
+<Concept PreferredConceptYN="Y"><ConceptUI>M0000900</ConceptUI><ConceptName><String>Proto-Oncogene Proteins p21(ras)</String></ConceptName>
+<TermList><Term ConceptPreferredTermYN="Y"><TermUI>T000011</TermUI><String>Proto-Oncogene Proteins p21(ras)</String></Term><Term><TermUI>T000012</TermUI><String>p21 ras Protein</String></Term></TermList></Concept>
+</ConceptList>
+</DescriptorRecord>
+</DescriptorRecordSet>

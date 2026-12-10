@@ -1,0 +1,8 @@
+#tax_id	GeneID	relationship	Other_tax_id	Other_GeneID
+10090	16653	Ortholog	9606	3845
+9606	3845	Ortholog	10090	16653
+10090	15461	Ortholog	9606	3265
+10116	24525	Ortholog	9606	3845
+10090	16653	Ortholog	10116	24525
+10090	99999	Ortholog	9606	88888
+9031	770000	Ortholog	9606	3845

@@ -369,6 +369,7 @@ def test_section_and_audit_resource_sets_derive_from_the_schema() -> None:
         "guardrails",
         "retrieval",
         "operations",
+        "terminology",
     }
     resources = schema.audit_resources()
     assert (

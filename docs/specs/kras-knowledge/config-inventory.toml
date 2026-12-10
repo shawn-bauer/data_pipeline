@@ -145,6 +145,14 @@ source = "prose"
 note = "Owner decision 2026-12-05 (spec.md, 'Bulk storage on the network share'): archives (manifest snapshots, Postgres dumps, old Bronze exports) go to the NAS share."
 
 [[key]]
+key = "terminology.synonym_overrides"
+anchor = "Track B — Ontologies, entity linking and synonyms :: \"only true equivalents\""
+default = "empty list"
+phase = "P0"
+source = "prose"
+note = "Owner decision 2026-12-10 (spec.md, WU17 row): manual map / suppress / resolve overrides of the generated synonym file, versioned and audited through the config system. design.md does not name the key; the anchor is the synonym-list requirement the overrides adjust."
+
+[[key]]
 key = "selection.cost_model_sample_size"
 anchor = "AC-10.1.3 :: \"a sample of 200 selected documents\""
 default = "200"

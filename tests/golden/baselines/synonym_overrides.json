@@ -1,0 +1,35 @@
+[
+  {
+    "applied": true,
+    "approved_by": "owner",
+    "approved_on": "2026-12-10",
+    "effect": "removed 1 contribution(s)",
+    "form": "p21 ras protein",
+    "id": "",
+    "kind": "suppress",
+    "reason": "obsolete name",
+    "species": 0
+  },
+  {
+    "applied": true,
+    "approved_by": "owner",
+    "approved_on": "2026-12-10",
+    "effect": "moved 1 contribution(s) to HGNC:5173",
+    "form": "ras1",
+    "id": "HGNC:5173",
+    "kind": "map",
+    "reason": "HRAS is the usual reading",
+    "species": 0
+  },
+  {
+    "applied": false,
+    "approved_by": "owner",
+    "approved_on": "2026-12-10",
+    "effect": "not contested between candidates including this id",
+    "form": "kras2",
+    "id": "HGNC:6407",
+    "kind": "resolve",
+    "reason": "not contested",
+    "species": 0
+  }
+]

@@ -14,4 +14,5 @@ files = [
   "guardrails.toml",
   "retrieval.toml",
   "operations.toml",
+  "terminology.toml",
 ]
