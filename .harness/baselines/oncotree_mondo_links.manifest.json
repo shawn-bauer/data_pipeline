@@ -1,0 +1,104 @@
+{
+ "artifact": "tests/golden/baselines/oncotree_mondo_links.json",
+ "created": "2026-12-10T21:47:03+00:00",
+ "git_sha": "14e2f06c74123803c697fd17fb657cc9df5f0a91",
+ "key": "oncotree_code",
+ "ignore_columns": [],
+ "columns": [
+  "mondo_id",
+  "mondo_name",
+  "ncit_codes",
+  "oncotree_code",
+  "oncotree_name",
+  "routes"
+ ],
+ "types": {
+  "mondo_id": "string",
+  "mondo_name": "string",
+  "ncit_codes": "string",
+  "oncotree_code": "string",
+  "oncotree_name": "string",
+  "routes": "string"
+ },
+ "row_count": 5,
+ "content_hash": "6bef46461ecdae5c",
+ "column_hashes": {
+  "mondo_id": "e24bbaf154b0f282",
+  "mondo_name": "df59b4180b46a810",
+  "ncit_codes": "2d8abb50766cafb0",
+  "oncotree_code": "10a77ef1437fac95",
+  "oncotree_name": "6d0fdf381a3533f7",
+  "routes": "187c0fc58158e34e"
+ },
+ "column_hashes_norm": {
+  "mondo_id": "e24bbaf154b0f282",
+  "mondo_name": "df59b4180b46a810",
+  "ncit_codes": "2d8abb50766cafb0",
+  "oncotree_code": "10a77ef1437fac95",
+  "oncotree_name": "6d0fdf381a3533f7",
+  "routes": "187c0fc58158e34e"
+ },
+ "bucket_hashes": {
+  "0": "01404ed184b065a4",
+  "17": "ad1490deefc14234",
+  "30": "a50c83e2d5627dc5",
+  "46": "4f1b2cb9529530fa",
+  "63": "91d49facbd56531a"
+ },
+ "row_hashes": {
+  "BLL": "200c5707c8360e25",
+  "BLLX": "348688e0f43cd2b0",
+  "LUNG": "41571fc0edde1a8e",
+  "LUSC": "01edef6b79b21772",
+  "NSCLC": "c0f2370dcbaa7cb8"
+ },
+ "row_hashes_norm": {
+  "BLL": "200c5707c8360e25",
+  "BLLX": "348688e0f43cd2b0",
+  "LUNG": "41571fc0edde1a8e",
+  "LUSC": "01edef6b79b21772",
+  "NSCLC": "c0f2370dcbaa7cb8"
+ },
+ "sample": [
+  {
+   "mondo_id": "MONDO:0004967",
+   "mondo_name": "B-cell acute leukemia",
+   "ncit_codes": "C9300",
+   "oncotree_code": "BLL",
+   "oncotree_name": "B-Lymphoblastic Leukemia/Lymphoma",
+   "routes": "ncit"
+  },
+  {
+   "mondo_id": "MONDO:0004967",
+   "mondo_name": "B-cell acute leukemia",
+   "ncit_codes": "C9301",
+   "oncotree_code": "BLLX",
+   "oncotree_name": "B-Cell Leukemia, Other",
+   "routes": "ncit"
+  },
+  {
+   "mondo_id": "MONDO:0008903",
+   "mondo_name": "lung cancer",
+   "ncit_codes": "C7377",
+   "oncotree_code": "LUNG",
+   "oncotree_name": "Lung Cancer",
+   "routes": "ncit,oncotree"
+  },
+  {
+   "mondo_id": "MONDO:0005097",
+   "mondo_name": "lung squamous cell carcinoma",
+   "ncit_codes": "C3493",
+   "oncotree_code": "LUSC",
+   "oncotree_name": "Lung Squamous Cell Carcinoma",
+   "routes": "oncotree"
+  },
+  {
+   "mondo_id": "MONDO:0005233",
+   "mondo_name": "non-small cell lung carcinoma",
+   "ncit_codes": "C2926",
+   "oncotree_code": "NSCLC",
+   "oncotree_name": "Non-Small Cell Lung Cancer",
+   "routes": "ncit"
+  }
+ ]
+}

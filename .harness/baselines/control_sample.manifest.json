@@ -1,0 +1,40 @@
+{
+ "artifact": "tests/golden/baselines/control_sample.json",
+ "created": "2026-12-11T16:39:46+00:00",
+ "git_sha": "9fd1201cfbd4c25cee970b14d423629926b8ab91",
+ "key": null,
+ "ignore_columns": [],
+ "columns": [
+  "header",
+  "pmids"
+ ],
+ "types": {
+  "header": "string",
+  "pmids": "string"
+ },
+ "row_count": 1,
+ "content_hash": "c66c86e61cce2c31",
+ "column_hashes": {
+  "header": "dd43d93786286f43",
+  "pmids": "4b18ba39e73fdb46"
+ },
+ "column_hashes_norm": {
+  "header": "dd43d93786286f43",
+  "pmids": "4b18ba39e73fdb46"
+ },
+ "bucket_hashes": {
+  "56": "c66c86e61cce2c31"
+ },
+ "row_hashes": {
+  "0": "ae4fd666862a98b3"
+ },
+ "row_hashes_norm": {
+  "0": "ae4fd666862a98b3"
+ },
+ "sample": [
+  {
+   "header": "{\"corpus_size\": 20, \"fraction\": \"1/20\", \"pool_size\": 7, \"rounding\": \"half-up\", \"seed\": 20261210, \"size\": 1}",
+   "pmids": "[302002]"
+  }
+ ]
+}

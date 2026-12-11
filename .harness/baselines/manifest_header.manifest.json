@@ -1,0 +1,90 @@
+{
+ "artifact": "tests/golden/baselines/manifest_header.json",
+ "created": "2026-12-11T16:39:44+00:00",
+ "git_sha": "9fd1201cfbd4c25cee970b14d423629926b8ab91",
+ "key": null,
+ "ignore_columns": [],
+ "columns": [
+  "control_sample",
+  "corpus_size",
+  "date_window_start_year",
+  "license_allowlist",
+  "manifest_format",
+  "precision_sample",
+  "priority_fact_types",
+  "selection_parameters",
+  "source_snapshot",
+  "term_list_version",
+  "terminology_versions",
+  "type"
+ ],
+ "types": {
+  "control_sample": "string",
+  "corpus_size": "int",
+  "date_window_start_year": "int",
+  "license_allowlist": "string",
+  "manifest_format": "int",
+  "precision_sample": "string",
+  "priority_fact_types": "string",
+  "selection_parameters": "string",
+  "source_snapshot": "string",
+  "term_list_version": "string",
+  "terminology_versions": "string",
+  "type": "string"
+ },
+ "row_count": 1,
+ "content_hash": "be23c984f8b2d269",
+ "column_hashes": {
+  "control_sample": "dd43d93786286f43",
+  "corpus_size": "2a705d1b09ebd2e4",
+  "date_window_start_year": "01fea6b22dfbd60d",
+  "license_allowlist": "f7f88a4f1df34a71",
+  "manifest_format": "1bb4027db324470c",
+  "precision_sample": "c925cf366ec84680",
+  "priority_fact_types": "ea02c391b50f14fa",
+  "selection_parameters": "ad15a7ddbc04df67",
+  "source_snapshot": "d73e0261a5e94fd2",
+  "term_list_version": "d20aca92ea09fece",
+  "terminology_versions": "a74d007ed4a8b7e5",
+  "type": "cad59f16550162fd"
+ },
+ "column_hashes_norm": {
+  "control_sample": "dd43d93786286f43",
+  "corpus_size": "2a705d1b09ebd2e4",
+  "date_window_start_year": "01fea6b22dfbd60d",
+  "license_allowlist": "f7f88a4f1df34a71",
+  "manifest_format": "1bb4027db324470c",
+  "precision_sample": "c925cf366ec84680",
+  "priority_fact_types": "ea02c391b50f14fa",
+  "selection_parameters": "ad15a7ddbc04df67",
+  "source_snapshot": "d73e0261a5e94fd2",
+  "term_list_version": "d20aca92ea09fece",
+  "terminology_versions": "a74d007ed4a8b7e5",
+  "type": "cad59f16550162fd"
+ },
+ "bucket_hashes": {
+  "56": "be23c984f8b2d269"
+ },
+ "row_hashes": {
+  "0": "8a7e5454c359a5f6"
+ },
+ "row_hashes_norm": {
+  "0": "8a7e5454c359a5f6"
+ },
+ "sample": [
+  {
+   "control_sample": "{\"corpus_size\": 20, \"fraction\": \"1/20\", \"pool_size\": 7, \"rounding\": \"half-up\", \"seed\": 20261210, \"size\": 1}",
+   "corpus_size": "20",
+   "date_window_start_year": "2013",
+   "license_allowlist": "[\"CC-BY\", \"CC-BY-NC\", \"CC-BY-NC-SA\", \"CC-BY-SA\", \"CC0\", \"pubmed-abstract\"]",
+   "manifest_format": "1",
+   "precision_sample": "{\"seed\": 20261211}",
+   "priority_fact_types": "[\"potency\", \"resistance_mechanism\", \"co_mutation_effect\", \"clinical_outcome\", \"driver_pathway\", \"disease_information\"]",
+   "selection_parameters": "{\"cancer_terms\": [\"adenocarcinoma\", \"adenocarcinomas\", \"cancer\", \"cancers\", \"carcinoma\", \"carcinomas\", \"glioma\", \"gliomas\", \"leukaemia\", \"leukemia\", \"leukemias\", \"lymphoma\", \"lymphomas\", \"malignancies\", \"malignancy\", \"melanoma\", \"melanomas\", \"myeloma\", \"myelomas\", \"neoplasia\", \"neoplasm\", \"neoplasms\", \"oncology\", \"sarcoma\", \"sarcomas\", \"tumor\", \"tumors\", \"tumour\", \"tumours\"], \"date_window_start_year\": 2013, \"mesh_cancer_descriptors\": [\"D008175\", \"D009369\"], \"mesh_family_ras_descriptors\": [\"D900001\"], \"mesh_kras_supplementary\": [\"C900001\"], \"non_cancer_phrases\": [\"Harvey rat sarcoma\", \"Kirsten rat sarcoma\", \"tumor necrosis factor\", \"tumor necrosis factors\", \"tumour necrosis factor\", \"tumour necrosis factors\"], \"pilot_compounds\": [{\"chembl_id\": \"CHEMBL9201\", \"kras_mechanism\": true}, {\"chembl_id\": \"CHEMBL9202\", \"kras_mechanism\": true}, {\"chembl_id\": \"CHEMBL9203\", \"kras_mechanism\": false}], \"rules_version\": \"selection-rules-6\"}",
+   "source_snapshot": "{\"chembl_version\": \"ChEMBL_99\", \"cosmic_version\": \"not used\", \"mesh_year\": 2026, \"pmc_oa_file_list_date\": \"2026-11-20\", \"pubmed_baseline_files\": 1, \"pubmed_baseline_year\": 2026, \"pubmed_deletions_applied\": true, \"pubmed_last_update_file\": \"pubmed26n0002.xml.gz\", \"pubmed_update_files\": 1, \"pubtator_release\": \"2026-11\"}",
+   "term_list_version": "kras-terms-6cfd6c8789595545",
+   "terminology_versions": "{\"chembl\": \"ChEMBL_99\", \"hgnc\": \"2026-10-01\", \"mesh\": \"2026\", \"mondo\": \"2026-12-01\", \"ncbi_gene\": \"2026-12-01\"}",
+   "type": "header"
+  }
+ ]
+}

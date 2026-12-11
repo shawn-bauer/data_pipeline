@@ -1,0 +1,90 @@
+{
+ "artifact": "tests/golden/baselines/oncotree_provenance.json",
+ "created": "2026-12-10T21:47:06+00:00",
+ "git_sha": "14e2f06c74123803c697fd17fb657cc9df5f0a91",
+ "key": "api_identifier",
+ "ignore_columns": [],
+ "columns": [
+  "api_identifier",
+  "attribution_credit",
+  "attribution_data_url",
+  "attribution_license",
+  "attribution_license_source",
+  "attribution_license_url",
+  "attribution_modifications",
+  "canonical_sha256",
+  "mondo_version",
+  "oncotree_version",
+  "release_date",
+  "source_sha256"
+ ],
+ "types": {
+  "api_identifier": "string",
+  "attribution_credit": "string",
+  "attribution_data_url": "string",
+  "attribution_license": "string",
+  "attribution_license_source": "string",
+  "attribution_license_url": "string",
+  "attribution_modifications": "string",
+  "canonical_sha256": "string",
+  "mondo_version": "datetime",
+  "oncotree_version": "datetime",
+  "release_date": "datetime",
+  "source_sha256": "string"
+ },
+ "row_count": 1,
+ "content_hash": "332db1293ac29575",
+ "column_hashes": {
+  "api_identifier": "be5d38dcd3eaac14",
+  "attribution_credit": "7784e0f434598497",
+  "attribution_data_url": "7dc63c6d51332ce6",
+  "attribution_license": "48bd2329e0b0401c",
+  "attribution_license_source": "eb2c6d57099d03cf",
+  "attribution_license_url": "565b3c5772f88450",
+  "attribution_modifications": "9fa567dd2a19a243",
+  "canonical_sha256": "61ba6a6b635a4760",
+  "mondo_version": "ea572aee6e603860",
+  "oncotree_version": "a40e91bcff088a5e",
+  "release_date": "a40e91bcff088a5e",
+  "source_sha256": "a32a99eb36a24e8b"
+ },
+ "column_hashes_norm": {
+  "api_identifier": "be5d38dcd3eaac14",
+  "attribution_credit": "7784e0f434598497",
+  "attribution_data_url": "7dc63c6d51332ce6",
+  "attribution_license": "48bd2329e0b0401c",
+  "attribution_license_source": "eb2c6d57099d03cf",
+  "attribution_license_url": "565b3c5772f88450",
+  "attribution_modifications": "9fa567dd2a19a243",
+  "canonical_sha256": "61ba6a6b635a4760",
+  "mondo_version": "ea572aee6e603860",
+  "oncotree_version": "a40e91bcff088a5e",
+  "release_date": "a40e91bcff088a5e",
+  "source_sha256": "a32a99eb36a24e8b"
+ },
+ "bucket_hashes": {
+  "17": "332db1293ac29575"
+ },
+ "row_hashes": {
+  "oncotree_2026_11_20": "dbddda66df40ce54"
+ },
+ "row_hashes_norm": {
+  "oncotree_2026_11_20": "dbddda66df40ce54"
+ },
+ "sample": [
+  {
+   "api_identifier": "oncotree_2026_11_20",
+   "attribution_credit": "OncoTree, Memorial Sloan Kettering Cancer Center (MSK)",
+   "attribution_data_url": "https://oncotree.mskcc.org",
+   "attribution_license": "CC BY 4.0",
+   "attribution_license_source": "cBioPortal/oncotree GitHub repository (README 'License', LICENSE.md), checked 2026-12-10; oncotree.mskcc.org and its API state no license",
+   "attribution_license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "attribution_modifications": "Codes prefixed ONCOTREE:; NCIt and UMLS references normalised; retired codes derived from precursors, history and revocations; MONDO links computed by this project and not part of OncoTree.",
+   "canonical_sha256": "468b430e7273df5af243f922caaabe8a404897b61b0d24f32ebd0a9d76bafded",
+   "mondo_version": "2026-12-05",
+   "oncotree_version": "2026-11-20",
+   "release_date": "2026-11-20",
+   "source_sha256": "a16a48f56fba23404a04f79497d0c2e5e8e23811065e69858434d3fc11708fc2"
+  }
+ ]
+}

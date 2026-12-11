@@ -1,0 +1,124 @@
+{
+ "artifact": "tests/golden/baselines/oncotree_unlinked.json",
+ "created": "2026-12-10T21:47:04+00:00",
+ "git_sha": "14e2f06c74123803c697fd17fb657cc9df5f0a91",
+ "key": "oncotree_code",
+ "ignore_columns": [],
+ "columns": [
+  "ncit_codes",
+  "ncit_mondo_ids",
+  "oncotree_code",
+  "oncotree_mondo_ids",
+  "reason"
+ ],
+ "types": {
+  "ncit_codes": "string",
+  "ncit_mondo_ids": "string",
+  "oncotree_code": "string",
+  "oncotree_mondo_ids": "string",
+  "reason": "string"
+ },
+ "row_count": 8,
+ "content_hash": "5b2682d122d2fec9",
+ "column_hashes": {
+  "ncit_codes": "6f290c7e216a1e3c",
+  "ncit_mondo_ids": "f2fa8897068796d6",
+  "oncotree_code": "83aa8f5bbfb591aa",
+  "oncotree_mondo_ids": "0f427a4e8fac8cb2",
+  "reason": "4e374c29fc75e5a3"
+ },
+ "column_hashes_norm": {
+  "ncit_codes": "6f290c7e216a1e3c",
+  "ncit_mondo_ids": "f2fa8897068796d6",
+  "oncotree_code": "83aa8f5bbfb591aa",
+  "oncotree_mondo_ids": "0f427a4e8fac8cb2",
+  "reason": "4e374c29fc75e5a3"
+ },
+ "bucket_hashes": {
+  "1": "a07caf9c2a86c300",
+  "6": "40a4ca5169abcf8e",
+  "8": "1faf534f9f91fde6",
+  "25": "f5713457071e29b8",
+  "38": "ce4c90e90ed8cf8a",
+  "45": "32a81fc2c6ef278b",
+  "59": "dbdd766801e761f4"
+ },
+ "row_hashes": {
+  "AIS": "7c494066f794f7f7",
+  "ALLV": "1c6a4127febf3eb1",
+  "HCL-V": "190019a159c0526f",
+  "LUAD": "3d4013d44ab3cc4f",
+  "MDS/MPN": "08d1c728157f4bbc",
+  "MPN": "5679860bfcd6597c",
+  "SCLC": "4f2d0eaa6aa235f1",
+  "TLL": "8091cf6c84415ef9"
+ },
+ "row_hashes_norm": {
+  "AIS": "7c494066f794f7f7",
+  "ALLV": "1c6a4127febf3eb1",
+  "HCL-V": "190019a159c0526f",
+  "LUAD": "3d4013d44ab3cc4f",
+  "MDS/MPN": "08d1c728157f4bbc",
+  "MPN": "5679860bfcd6597c",
+  "SCLC": "4f2d0eaa6aa235f1",
+  "TLL": "8091cf6c84415ef9"
+ },
+ "sample": [
+  {
+   "ncit_codes": "C3512",
+   "ncit_mondo_ids": "MONDO:0005061",
+   "oncotree_code": "AIS",
+   "oncotree_mondo_ids": "",
+   "reason": "parent_child"
+  },
+  {
+   "ncit_codes": "",
+   "ncit_mondo_ids": "",
+   "oncotree_code": "ALLV",
+   "oncotree_mondo_ids": "",
+   "reason": "no_match"
+  },
+  {
+   "ncit_codes": "C27010",
+   "ncit_mondo_ids": "",
+   "oncotree_code": "HCL-V",
+   "oncotree_mondo_ids": "",
+   "reason": "no_match"
+  },
+  {
+   "ncit_codes": "C3512",
+   "ncit_mondo_ids": "MONDO:0005061",
+   "oncotree_code": "LUAD",
+   "oncotree_mondo_ids": "",
+   "reason": "parent_child"
+  },
+  {
+   "ncit_codes": "C3247",
+   "ncit_mondo_ids": "MONDO:0011111,MONDO:0022222",
+   "oncotree_code": "MDS/MPN",
+   "oncotree_mondo_ids": "",
+   "reason": "ambiguous"
+  },
+  {
+   "ncit_codes": "C7539",
+   "ncit_mondo_ids": "",
+   "oncotree_code": "MPN",
+   "oncotree_mondo_ids": "",
+   "reason": "no_match"
+  },
+  {
+   "ncit_codes": "C7569",
+   "ncit_mondo_ids": "MONDO:0008433",
+   "oncotree_code": "SCLC",
+   "oncotree_mondo_ids": "MONDO:0020600",
+   "reason": "route_conflict"
+  },
+  {
+   "ncit_codes": "C9145",
+   "ncit_mondo_ids": "",
+   "oncotree_code": "TLL",
+   "oncotree_mondo_ids": "",
+   "reason": "no_match"
+  }
+ ]
+}

@@ -1,0 +1,69 @@
+{
+ "artifact": "tests/golden/baselines/oncotree_retired.json",
+ "created": "2026-12-10T21:47:05+00:00",
+ "git_sha": "14e2f06c74123803c697fd17fb657cc9df5f0a91",
+ "key": "code",
+ "ignore_columns": [],
+ "columns": [
+  "code",
+  "replaced_by",
+  "status"
+ ],
+ "types": {
+  "code": "string",
+  "replaced_by": "string",
+  "status": "string"
+ },
+ "row_count": 4,
+ "content_hash": "3e149b14f72f7ce6",
+ "column_hashes": {
+  "code": "0a20b921c99529b8",
+  "replaced_by": "4a6a3c7c15f641ab",
+  "status": "a2cd1a8ed0e93aa6"
+ },
+ "column_hashes_norm": {
+  "code": "0a20b921c99529b8",
+  "replaced_by": "4a6a3c7c15f641ab",
+  "status": "a2cd1a8ed0e93aa6"
+ },
+ "bucket_hashes": {
+  "5": "48425d869f6baa6d",
+  "8": "0fc9234df3542c2b",
+  "48": "74e6a6cc30e46e0d",
+  "54": "f435f4a1805d7a46"
+ },
+ "row_hashes": {
+  "ALL": "f2a155148076ee46",
+  "RMPN": "bfc0dee5dd36ed72",
+  "TALL": "172193487e0f1143",
+  "XMPN": "71e3a60e5ad0a0c0"
+ },
+ "row_hashes_norm": {
+  "ALL": "f2a155148076ee46",
+  "RMPN": "bfc0dee5dd36ed72",
+  "TALL": "172193487e0f1143",
+  "XMPN": "71e3a60e5ad0a0c0"
+ },
+ "sample": [
+  {
+   "code": "ALL",
+   "replaced_by": "BLL,TLL",
+   "status": "split"
+  },
+  {
+   "code": "RMPN",
+   "replaced_by": "",
+   "status": "revoked"
+  },
+  {
+   "code": "TALL",
+   "replaced_by": "TLL",
+   "status": "replaced"
+  },
+  {
+   "code": "XMPN",
+   "replaced_by": "MPN",
+   "status": "replaced"
+  }
+ ]
+}
