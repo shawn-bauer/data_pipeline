@@ -62,6 +62,8 @@ def test_script_writes_ca_and_every_server_and_admin_certificate(certs: Path) ->
         "opensearch-admin.pem",
         "opensearch-node-key.pem",
         "opensearch-node.pem",
+        "postgres-key.pem",
+        "postgres.pem",
     ]
 
 
@@ -84,6 +86,7 @@ def test_only_the_keys_a_container_mounts_are_group_and_world_readable(
         "keycloak-key.pem": 0o644,  # mounted into Keycloak (uid 1000)
         "opensearch-admin-key.pem": 0o600,
         "opensearch-node-key.pem": 0o644,  # mounted into OpenSearch (uid 1000)
+        "postgres-key.pem": 0o600,  # mounted, read by the root entrypoint, then copied
     }
     certs_modes = {
         p.name: stat.S_IMODE(p.stat().st_mode)
@@ -95,7 +98,7 @@ def test_only_the_keys_a_container_mounts_are_group_and_world_readable(
 
 # traces: AC-11.4.3
 @pytest.mark.parametrize(
-    "name", ["opensearch-node", "opensearch-admin", "keycloak", "api"]
+    "name", ["opensearch-node", "opensearch-admin", "keycloak", "api", "postgres"]
 )
 def test_every_leaf_certificate_verifies_against_the_local_ca(
     certs: Path, name: str

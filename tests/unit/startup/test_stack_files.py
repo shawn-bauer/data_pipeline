@@ -62,7 +62,7 @@ def test_keycloak_starts_in_production_mode_over_tls_only() -> None:
     assert 'KC_HTTP_ENABLED: "false"' in text
     assert "KC_HTTPS_CERTIFICATE_FILE:" in text
     assert "KC_HTTPS_CERTIFICATE_KEY_FILE:" in text
-    assert 'KC_DB_URL: "jdbc:postgresql://postgres:5432/keycloak"' in text
+    assert 'KC_DB_URL: "jdbc:postgresql://postgres:5432/keycloak?' in text
     assert "start-dev" not in (DOCKER / "keycloak" / "Dockerfile").read_text()
 
 
@@ -71,7 +71,8 @@ def test_state_lives_on_named_volumes_and_binds_are_read_only_certificates() -> 
     declared = COMPOSE.split("\nvolumes:\n")[-1].split()
     assert [d.rstrip(":") for d in declared] == STATE_VOLUMES
     binds = [ln for ln in COMPOSE_LINES if "type: bind" in ln]
-    assert len(binds) == 6
+    # 6 + 3 (WU6): the Postgres certificate and key, and Keycloak's copy of the CA
+    assert len(binds) == 9
     for ln in binds:
         assert "read_only: true" in ln
         assert re.search(

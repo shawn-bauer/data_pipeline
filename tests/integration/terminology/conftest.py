@@ -30,6 +30,7 @@ from kras.terminology.service import (
 )
 from kras.terminology.synonyms import SynonymExport, export_synonyms
 from tests.integration.conftest import Stack
+from tests.integration.db.conftest import owner_kwargs
 from tests.support.terminology_files import HGNC_V1, HGNC_V2, PINS, build_loads
 
 
@@ -49,15 +50,8 @@ def db(
     loads, _ = build_loads(raw, hgnc_files=(HGNC_V1, HGNC_V2))
     memory = InMemoryTerminology(loads, PINS)
     export = export_synonyms(memory)
-    with psycopg.connect(
-        host="127.0.0.1",
-        port=stack.ports["postgres"],
-        dbname="kras",
-        user="kras",
-        password=stack.env["POSTGRES_PASSWORD"],
-        autocommit=True,
-        connect_timeout=30,
-    ) as conn:
+    # verify-full TLS against the stack's CA, like the WU6 fixtures
+    with psycopg.connect(autocommit=True, **owner_kwargs(stack)) as conn:
         migrate(conn)
         for load in loads:
             store_vocabulary(conn, load)

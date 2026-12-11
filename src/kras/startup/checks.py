@@ -536,6 +536,63 @@ def check_object_store_auth(facts: ObjectStoreFacts) -> CheckResult:
     return CheckResult.of("object-store-authentication", problems)
 
 
+@dataclass(frozen=True)
+class PostgresRoleFacts:
+    """What the application's own Postgres connection shows about itself (WU6, AC-1.6.2)."""
+
+    role: str
+    superuser: bool
+    bypass_rls: bool
+    owned_objects: tuple[str, ...]  # "table public.x", "schema ...", "database ..."
+    ssl_in_use: bool
+    # tables with policies or RLS on, but not both enabled and forced, and tables with a
+    # required_tags column that lack forced RLS or the kras_read policy
+    rls_gaps: tuple[str, ...]
+    # superuser or BYPASSRLS roles the connected role is a member of (SET ROLE reaches them,
+    # inheritance or not)
+    privileged_memberships: tuple[str, ...]
+
+
+MAX_OWNED_SHOWN = 5
+
+
+def check_postgres_app_connection(facts: PostgresRoleFacts) -> CheckResult:
+    """The app connects as a role that cannot bypass row-level security, over TLS.
+
+    Refused: a superuser (it bypasses RLS, and the Docker image's default user is one), a role
+    with BYPASSRLS, a table or database owner (an owner is exempt from RLS unless forced, and
+    can change policies), a role that can ``SET ROLE`` to a superuser or BYPASSRLS role, a
+    plain-text connection, any table whose RLS is not both enabled and forced, and any table
+    with a ``required_tags`` column that lacks forced RLS or the ``kras_read`` policy.
+    """
+    # traces: AC-1.6.2
+    problems: list[str] = []
+    if facts.superuser:
+        problems.append(f"connected as superuser {facts.role!r}")
+    if facts.bypass_rls:
+        problems.append(f"role {facts.role!r} has BYPASSRLS")
+    if facts.privileged_memberships:
+        problems.append(
+            f"role {facts.role!r} can switch to a superuser or BYPASSRLS role "
+            f"(SET ROLE): {', '.join(facts.privileged_memberships)}"
+        )
+    if facts.owned_objects:
+        shown = ", ".join(facts.owned_objects[:MAX_OWNED_SHOWN])
+        more = len(facts.owned_objects) - MAX_OWNED_SHOWN
+        suffix = f" and {more} more" if more > 0 else ""
+        problems.append(
+            f"role {facts.role!r} owns or can become the owner of: {shown}{suffix}"
+        )
+    if not facts.ssl_in_use:
+        problems.append("the Postgres connection does not use TLS")
+    if facts.rls_gaps:
+        problems.append(
+            "row-level security is not enabled and forced, with the kras_read policy, on: "
+            + ", ".join(facts.rls_gaps)
+        )
+    return CheckResult.of("postgres-app-role", problems)
+
+
 def run_checks(facts: StackFacts) -> tuple[CheckResult, ...]:
     """Run every startup check; the stack is acceptable only if all results are ok."""
     return (

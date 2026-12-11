@@ -7,3 +7,11 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/*
 
 COPY --chmod=0755 init-wu4/ /docker-entrypoint-initdb.d/
+# TLS (WU6): the entrypoint installs the certificate and key, pg_hba.conf refuses plain text.
+COPY --chmod=0755 entrypoint.sh /usr/local/bin/kras-postgres-entrypoint.sh
+# The directory is made explicitly: COPY would create it with the mode of --chmod (0644, no
+# search bit), which the postgres user could not enter.
+RUN install -d -m 0755 /etc/kras
+COPY --chmod=0644 pg_hba.conf /etc/kras/pg_hba.conf
+ENTRYPOINT ["kras-postgres-entrypoint.sh"]
+CMD ["postgres"]
