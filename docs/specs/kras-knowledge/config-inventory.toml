@@ -281,7 +281,7 @@ anchor = "Pilot scope: KRAS in oncology :: \"It is versioned and configurable\""
 default = "empty list"
 phase = "P0"
 source = "prose"
-note = "Built from ChEMBL and curator confirmation; empty until then."
+note = "Built from ChEMBL and curator confirmation; empty until then. Each entry has name, chembl_id (format CHEMBL<n>, unique) and kras_mechanism; selection uses chembl_id, name is for people (owner decision 2026-12-10)."
 
 [[key]]
 key = "selection.license_allowlist"

@@ -408,6 +408,9 @@ _MONEY = Dec(min=_D(0))
 # vocabularies is checked when the synonym file is generated, not here.
 _CONCEPT_ID_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,63}")
 
+# A ChEMBL molecule ID: "CHEMBL" and a number without leading zero (CHEMBL4535757).
+_CHEMBL_COMPOUND_ID_RE = re.compile(r"CHEMBL[1-9][0-9]{0,11}")
+
 
 def _check_synonym_override(v: dict[str, Any]) -> list[str]:
     """One manual synonym override (WU17). ``species`` 0 means "not scoped to a species"."""
@@ -432,6 +435,18 @@ def _check_terminology(v: dict[str, Any]) -> list[str]:
         if key in seen:
             problems.append(f"synonym_overrides[{i}]: duplicate override {key[:3]!r}")
         seen.add(key)
+    return problems
+
+
+def _check_selection(v: dict[str, Any]) -> list[str]:
+    """Pilot compound names are for people but must still tell the entries apart (the
+    ChEMBL ID uniqueness is checked by the list itself)."""
+    seen: set[str] = set()
+    problems: list[str] = []
+    for i, c in enumerate(v["pilot_compounds"]):
+        if c["name"] in seen:
+            problems.append(f"pilot_compounds[{i}]: duplicate name {c['name']!r}")
+        seen.add(c["name"])
     return problems
 
 
@@ -544,14 +559,23 @@ SCHEMA = Table(
                 "license_allowlist": ListOf(
                     Choice(ALLOWLISTABLE_LICENSE_CLASSES), min_len=1, unique=True
                 ),
+                # name is for people; selection uses chembl_id (the owner reviews both when
+                # the list is filled in; nothing is resolved by name at run time)
                 "pilot_compounds": ListOf(
-                    Table({"name": Str(max_len=200), "kras_mechanism": Bool()}),
-                    unique_by="name",
+                    Table(
+                        {
+                            "name": Str(max_len=200),
+                            "chembl_id": Str(_CHEMBL_COMPOUND_ID_RE),
+                            "kras_mechanism": Bool(),
+                        }
+                    ),
+                    unique_by="chembl_id",
                 ),
                 "cost_model_sample_size": Int(min=1),
                 "path2_precision_sample_size": Int(min=1),
                 "path2_precision_min": _FRACTION,
-            }
+            },
+            check=_check_selection,
         ),
         # --- terminology --------------------------------------------- [P0] AC-11.5.2 (WU17)
         "terminology": Table(

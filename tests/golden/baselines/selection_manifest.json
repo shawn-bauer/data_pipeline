@@ -1,0 +1,571 @@
+[
+  {
+    "control_sample": {
+      "corpus_size": 20,
+      "fraction": "1/20",
+      "pool_size": 7,
+      "rounding": "half-up",
+      "seed": 20261210,
+      "size": 1
+    },
+    "corpus_size": 20,
+    "date_window_start_year": 2013,
+    "license_allowlist": [
+      "CC-BY",
+      "CC-BY-NC",
+      "CC-BY-NC-SA",
+      "CC-BY-SA",
+      "CC0",
+      "pubmed-abstract"
+    ],
+    "manifest_format": 1,
+    "precision_sample": {
+      "seed": 20261211
+    },
+    "priority_fact_types": [
+      "potency",
+      "resistance_mechanism",
+      "co_mutation_effect",
+      "clinical_outcome",
+      "driver_pathway",
+      "disease_information"
+    ],
+    "selection_parameters": {
+      "cancer_terms": [
+        "adenocarcinoma",
+        "adenocarcinomas",
+        "cancer",
+        "cancers",
+        "carcinoma",
+        "carcinomas",
+        "glioma",
+        "gliomas",
+        "leukaemia",
+        "leukemia",
+        "leukemias",
+        "lymphoma",
+        "lymphomas",
+        "malignancies",
+        "malignancy",
+        "melanoma",
+        "melanomas",
+        "myeloma",
+        "myelomas",
+        "neoplasia",
+        "neoplasm",
+        "neoplasms",
+        "oncology",
+        "sarcoma",
+        "sarcomas",
+        "tumor",
+        "tumors",
+        "tumour",
+        "tumours"
+      ],
+      "date_window_start_year": 2013,
+      "mesh_cancer_descriptors": [
+        "D008175",
+        "D009369"
+      ],
+      "mesh_family_ras_descriptors": [
+        "D900001"
+      ],
+      "mesh_kras_supplementary": [
+        "C900001"
+      ],
+      "non_cancer_phrases": [
+        "Harvey rat sarcoma",
+        "Kirsten rat sarcoma",
+        "tumor necrosis factor",
+        "tumor necrosis factors",
+        "tumour necrosis factor",
+        "tumour necrosis factors"
+      ],
+      "pilot_compounds": [
+        {
+          "chembl_id": "CHEMBL9201",
+          "kras_mechanism": true
+        },
+        {
+          "chembl_id": "CHEMBL9202",
+          "kras_mechanism": true
+        },
+        {
+          "chembl_id": "CHEMBL9203",
+          "kras_mechanism": false
+        }
+      ],
+      "rules_version": "selection-rules-6"
+    },
+    "source_snapshot": {
+      "chembl_version": "ChEMBL_99",
+      "cosmic_version": "not used",
+      "mesh_year": 2026,
+      "pmc_oa_file_list_date": "2026-11-20",
+      "pubmed_baseline_files": 1,
+      "pubmed_baseline_year": 2026,
+      "pubmed_deletions_applied": true,
+      "pubmed_last_update_file": "pubmed26n0002.xml.gz",
+      "pubmed_update_files": 1,
+      "pubtator_release": "2026-11"
+    },
+    "term_list_version": "kras-terms-6cfd6c8789595545",
+    "terminology_versions": {
+      "chembl": "ChEMBL_99",
+      "hgnc": "2026-10-01",
+      "mesh": "2026",
+      "mondo": "2026-12-01",
+      "ncbi_gene": "2026-12-01"
+    },
+    "type": "header"
+  },
+  {
+    "abstract_license_class": "pubmed-abstract",
+    "dois": [
+      "10.0000/sel.300001"
+    ],
+    "fulltext": {
+      "allowed": true,
+      "license_class": "CC-BY",
+      "pmcid": "PMC9100001",
+      "reason": "license is on the allowlist"
+    },
+    "paths": [
+      "pubtator"
+    ],
+    "pmcids": [
+      "PMC9100001"
+    ],
+    "pmid": 300001,
+    "pmids": [
+      300001
+    ],
+    "role": "corpus",
+    "species": [
+      10090
+    ],
+    "type": "entry",
+    "work_id": "PMID:300001",
+    "year": 2021
+  },
+  {
+    "abstract_license_class": "pubmed-abstract",
+    "dois": [
+      "10.0000/sel.300003"
+    ],
+    "fulltext": {
+      "allowed": false,
+      "license_class": "UNKNOWN",
+      "pmcid": null,
+      "reason": "conflicting licenses for the same work across PMC OA lists (PMC:PMC9100003 (PMC9100003): CC-BY-NC, PMID:300003 (PMC9100003): CC-BY); full text not imported"
+    },
+    "paths": [
+      "pubtator",
+      "title_abstract"
+    ],
+    "pmcids": [
+      "PMC9100003"
+    ],
+    "pmid": 300003,
+    "pmids": [
+      300003,
+      300012
+    ],
+    "role": "corpus",
+    "species": [
+      9606,
+      10090
+    ],
+    "type": "entry",
+    "work_id": "PMID:300003",
+    "year": 2021
+  },
+  {
+    "abstract_license_class": "pubmed-abstract",
+    "dois": [],
+    "fulltext": null,
+    "paths": [
+      "mesh"
+    ],
+    "pmcids": [],
+    "pmid": 300004,
+    "pmids": [
+      300004
+    ],
+    "role": "corpus",
+    "species": [],
+    "type": "entry",
+    "work_id": "PMID:300004",
+    "year": 2021
+  },
+  {
+    "abstract_license_class": "pubmed-abstract",
+    "dois": [
+      "10.0000/sel.300007"
+    ],
+    "fulltext": {
+      "allowed": true,
+      "license_class": "CC-BY",
+      "pmcid": "PMC9100007",
+      "reason": "license is on the allowlist"
+    },
+    "paths": [
+      "chembl",
+      "title_abstract"
+    ],
+    "pmcids": [
+      "PMC9100007"
+    ],
+    "pmid": 300007,
+    "pmids": [
+      300007
+    ],
+    "role": "corpus",
+    "species": [],
+    "type": "entry",
+    "work_id": "PMID:300007",
+    "year": 2021
+  },
+  {
+    "abstract_license_class": "pubmed-abstract",
+    "dois": [
+      "10.0000/sel.300008"
+    ],
+    "fulltext": null,
+    "paths": [
+      "chembl"
+    ],
+    "pmcids": [],
+    "pmid": 300008,
+    "pmids": [
+      300008
+    ],
+    "role": "corpus",
+    "species": [],
+    "type": "entry",
+    "work_id": "PMID:300008",
+    "year": 2021
+  },
+  {
+    "abstract_license_class": "pubmed-abstract",
+    "dois": [],
+    "fulltext": null,
+    "paths": [
+      "title_abstract"
+    ],
+    "pmcids": [],
+    "pmid": 301000,
+    "pmids": [
+      301000
+    ],
+    "role": "corpus",
+    "species": [
+      9606
+    ],
+    "type": "entry",
+    "work_id": "PMID:301000",
+    "year": 2021
+  },
+  {
+    "abstract_license_class": "pubmed-abstract",
+    "dois": [],
+    "fulltext": null,
+    "paths": [
+      "title_abstract"
+    ],
+    "pmcids": [],
+    "pmid": 301001,
+    "pmids": [
+      301001
+    ],
+    "role": "corpus",
+    "species": [
+      9606
+    ],
+    "type": "entry",
+    "work_id": "PMID:301001",
+    "year": 2021
+  },
+  {
+    "abstract_license_class": "pubmed-abstract",
+    "dois": [],
+    "fulltext": null,
+    "paths": [
+      "title_abstract"
+    ],
+    "pmcids": [],
+    "pmid": 301002,
+    "pmids": [
+      301002
+    ],
+    "role": "corpus",
+    "species": [
+      9606
+    ],
+    "type": "entry",
+    "work_id": "PMID:301002",
+    "year": 2021
+  },
+  {
+    "abstract_license_class": "pubmed-abstract",
+    "dois": [],
+    "fulltext": null,
+    "paths": [
+      "title_abstract"
+    ],
+    "pmcids": [],
+    "pmid": 301003,
+    "pmids": [
+      301003
+    ],
+    "role": "corpus",
+    "species": [
+      9606
+    ],
+    "type": "entry",
+    "work_id": "PMID:301003",
+    "year": 2021
+  },
+  {
+    "abstract_license_class": "pubmed-abstract",
+    "dois": [],
+    "fulltext": null,
+    "paths": [
+      "title_abstract"
+    ],
+    "pmcids": [],
+    "pmid": 301004,
+    "pmids": [
+      301004
+    ],
+    "role": "corpus",
+    "species": [
+      9606
+    ],
+    "type": "entry",
+    "work_id": "PMID:301004",
+    "year": 2021
+  },
+  {
+    "abstract_license_class": "pubmed-abstract",
+    "dois": [],
+    "fulltext": null,
+    "paths": [
+      "title_abstract"
+    ],
+    "pmcids": [],
+    "pmid": 301005,
+    "pmids": [
+      301005
+    ],
+    "role": "corpus",
+    "species": [
+      9606
+    ],
+    "type": "entry",
+    "work_id": "PMID:301005",
+    "year": 2021
+  },
+  {
+    "abstract_license_class": "pubmed-abstract",
+    "dois": [],
+    "fulltext": null,
+    "paths": [
+      "title_abstract"
+    ],
+    "pmcids": [],
+    "pmid": 301006,
+    "pmids": [
+      301006
+    ],
+    "role": "corpus",
+    "species": [
+      9606
+    ],
+    "type": "entry",
+    "work_id": "PMID:301006",
+    "year": 2021
+  },
+  {
+    "abstract_license_class": "pubmed-abstract",
+    "dois": [],
+    "fulltext": null,
+    "paths": [
+      "title_abstract"
+    ],
+    "pmcids": [],
+    "pmid": 301007,
+    "pmids": [
+      301007
+    ],
+    "role": "corpus",
+    "species": [
+      9606
+    ],
+    "type": "entry",
+    "work_id": "PMID:301007",
+    "year": 2021
+  },
+  {
+    "abstract_license_class": "pubmed-abstract",
+    "dois": [],
+    "fulltext": null,
+    "paths": [
+      "title_abstract"
+    ],
+    "pmcids": [],
+    "pmid": 301008,
+    "pmids": [
+      301008
+    ],
+    "role": "corpus",
+    "species": [
+      9606
+    ],
+    "type": "entry",
+    "work_id": "PMID:301008",
+    "year": 2021
+  },
+  {
+    "abstract_license_class": "pubmed-abstract",
+    "dois": [],
+    "fulltext": null,
+    "paths": [
+      "title_abstract"
+    ],
+    "pmcids": [],
+    "pmid": 301009,
+    "pmids": [
+      301009
+    ],
+    "role": "corpus",
+    "species": [
+      9606
+    ],
+    "type": "entry",
+    "work_id": "PMID:301009",
+    "year": 2021
+  },
+  {
+    "abstract_license_class": "pubmed-abstract",
+    "dois": [],
+    "fulltext": null,
+    "paths": [
+      "title_abstract"
+    ],
+    "pmcids": [],
+    "pmid": 301010,
+    "pmids": [
+      301010
+    ],
+    "role": "corpus",
+    "species": [
+      9606
+    ],
+    "type": "entry",
+    "work_id": "PMID:301010",
+    "year": 2021
+  },
+  {
+    "abstract_license_class": "pubmed-abstract",
+    "dois": [],
+    "fulltext": null,
+    "paths": [
+      "title_abstract"
+    ],
+    "pmcids": [],
+    "pmid": 301011,
+    "pmids": [
+      301011
+    ],
+    "role": "corpus",
+    "species": [
+      9606
+    ],
+    "type": "entry",
+    "work_id": "PMID:301011",
+    "year": 2021
+  },
+  {
+    "abstract_license_class": "pubmed-abstract",
+    "dois": [],
+    "fulltext": null,
+    "paths": [
+      "title_abstract"
+    ],
+    "pmcids": [],
+    "pmid": 301012,
+    "pmids": [
+      301012
+    ],
+    "role": "corpus",
+    "species": [
+      9606
+    ],
+    "type": "entry",
+    "work_id": "PMID:301012",
+    "year": 2021
+  },
+  {
+    "abstract_license_class": "pubmed-abstract",
+    "dois": [],
+    "fulltext": null,
+    "paths": [
+      "title_abstract"
+    ],
+    "pmcids": [],
+    "pmid": 301013,
+    "pmids": [
+      301013
+    ],
+    "role": "corpus",
+    "species": [
+      9606
+    ],
+    "type": "entry",
+    "work_id": "PMID:301013",
+    "year": 2021
+  },
+  {
+    "abstract_license_class": "pubmed-abstract",
+    "dois": [],
+    "fulltext": null,
+    "paths": [
+      "title_abstract"
+    ],
+    "pmcids": [],
+    "pmid": 301014,
+    "pmids": [
+      301014
+    ],
+    "role": "corpus",
+    "species": [
+      9606
+    ],
+    "type": "entry",
+    "work_id": "PMID:301014",
+    "year": 2021
+  },
+  {
+    "abstract_license_class": "pubmed-abstract",
+    "dois": [],
+    "fulltext": null,
+    "paths": [],
+    "pmcids": [],
+    "pmid": 302002,
+    "pmids": [
+      302002
+    ],
+    "role": "control",
+    "species": [],
+    "type": "entry",
+    "work_id": "PMID:302002",
+    "year": 2021
+  },
+  {
+    "control": 1,
+    "corpus": 20,
+    "entries": 21,
+    "type": "summary"
+  }
+]

@@ -21,7 +21,10 @@ stores it as a real number):
   mechanism of action on a KRAS target its action type and mechanism text (``mechanisms``)
   plus the number of KRAS-target activities (``kras_activities``);
 * ``document``: source documents (ChEMBL doc ID, DOI, PMID, year) of the KRAS-target
-  activities, so WU18 Path 3 can match papers by DOI or PMID.
+  activities, so WU18 Path 3 can match papers by DOI or PMID;
+* ``document_compound``: ``{"document": <doc ChEMBL ID>, "compound": <molecule ChEMBL ID>}``
+  for each compound with a KRAS-target activity in that document (WU18, owner decision
+  2026-12-10), so Path 3 keeps a paper only through a ``kras_mechanism`` compound.
 
 "KRAS target" means a ChEMBL target with a component whose UniProt accession is one of
 ``KRAS_ACCESSIONS`` (human KRAS ``P01116`` and mouse Kras ``P32883``; the design selects KRAS
@@ -46,6 +49,9 @@ DUMP_NAME = re.compile(r"chembl_(?P<n>\d{1,3})_sqlite\.tar\.gz")
 DB_NAME = re.compile(r"chembl_(?P<n>\d{1,3})\.db")
 PARSER_REF = "kras.connectors.chembl:extract_chembl_kras"
 EXTRACT_STAGE = "extract-chembl-kras"
+# Version 2 adds the ``document_compound`` rows (WU18); extracts stored under version 1 lack
+# them and must not be reused.
+EXTRACT_STAGE_VERSION = "2"
 KRAS_ACCESSIONS = ("P01116", "P32883")
 
 _TARGETS = """
@@ -84,6 +90,14 @@ SELECT DISTINCT d.chembl_id, d.doi, d.pubmed_id, d.year
 FROM docs d JOIN activities act ON act.doc_id = d.doc_id
 JOIN assays a ON a.assay_id = act.assay_id
 WHERE a.tid IN ({tids}) ORDER BY d.chembl_id
+"""
+
+_DOCUMENT_COMPOUNDS = """
+SELECT DISTINCT d.chembl_id, md.chembl_id
+FROM docs d JOIN activities act ON act.doc_id = d.doc_id
+JOIN assays a ON a.assay_id = act.assay_id
+JOIN molecule_dictionary md ON md.molregno = act.molregno
+WHERE a.tid IN ({tids}) ORDER BY d.chembl_id, md.chembl_id
 """
 
 
@@ -164,6 +178,21 @@ def extract_chembl_kras(inp: ParserInput) -> bytes:
                     )
                 )
                 documents += 1
+            # Which compounds each document reports on a KRAS target, so that Path 3 can keep
+            # a paper only through a ``kras_mechanism`` compound (AC-10.1.7). Separate rows:
+            # the ``document`` and ``summary`` rows keep their shape.
+            for doc_id, compound_id in con.execute(
+                _DOCUMENT_COMPOUNDS.format(tids=t), tids
+            ):
+                lines.append(
+                    canonical_bytes(
+                        {
+                            "type": "document_compound",
+                            "document": doc_id,
+                            "compound": compound_id,
+                        }
+                    )
+                )
         lines.append(
             canonical_bytes(
                 {
@@ -196,4 +225,9 @@ class ChemblConnector(SourceConnector):
         return {"chembl_version": int(m["n"])}
 
     def extract_stage(self) -> Stage:
-        return self.parse_stage(EXTRACT_STAGE, PARSER_REF, kinds=["database"])
+        return self.parse_stage(
+            EXTRACT_STAGE,
+            PARSER_REF,
+            kinds=["database"],
+            version=EXTRACT_STAGE_VERSION,
+        )

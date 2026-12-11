@@ -348,13 +348,18 @@ class SourceConnector:
 
     # -- parse stages ------------------------------------------------------------------------
 
-    def parse_stage(self, name: str, parser: str, *, kinds: Sequence[str]) -> Stage:
-        """A stage that runs the sandboxed ``parser`` on the files of the given kinds."""
+    def parse_stage(
+        self, name: str, parser: str, *, kinds: Sequence[str], version: str = "1"
+    ) -> Stage:
+        """A stage that runs the sandboxed ``parser`` on the files of the given kinds.
+
+        Bump ``version`` when the parser's output changes, so outputs stored by an older
+        version are not reused as already done."""
 
         def process(item: Item) -> bytes:
             return self._parse(item, parser, frozenset(kinds), name)
 
-        return Stage(name=name, version="1", process=process)
+        return Stage(name=name, version=version, process=process)
 
     # traces: AC-2.5.2
     def _parse(

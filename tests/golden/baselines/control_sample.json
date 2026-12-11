@@ -1,0 +1,15 @@
+[
+  {
+    "header": {
+      "corpus_size": 20,
+      "fraction": "1/20",
+      "pool_size": 7,
+      "rounding": "half-up",
+      "seed": 20261210,
+      "size": 1
+    },
+    "pmids": [
+      302002
+    ]
+  }
+]

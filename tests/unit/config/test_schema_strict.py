@@ -305,15 +305,23 @@ def test_roles_semantic_seam_is_the_single_tightening_point(
         (
             lambda r: r["selection"].update(
                 pilot_compounds=[
-                    {"name": "a", "kras_mechanism": True},
-                    {"name": "a", "kras_mechanism": False},
+                    {"name": "a", "chembl_id": "CHEMBL1", "kras_mechanism": True},
+                    {"name": "b", "chembl_id": "CHEMBL1", "kras_mechanism": False},
                 ]
             ),
             "duplicate",
         ),
         (
-            lambda r: r["selection"].update(pilot_compounds=[{"name": "a"}]),
+            lambda r: r["selection"].update(
+                pilot_compounds=[{"name": "a", "chembl_id": "CHEMBL1"}]
+            ),
             "missing required key",
+        ),
+        (
+            lambda r: r["selection"].update(
+                pilot_compounds=[{"name": "a", "kras_mechanism": True}]
+            ),
+            "chembl_id: missing required key",
         ),
         (
             lambda r: r["display"]["policy"].pop("abstract"),
@@ -465,16 +473,72 @@ def test_nfd_string_inside_a_list_is_rejected() -> None:
     # traces: AC-11.1.1
     raw = good_raw()
     raw["selection"]["pilot_compounds"] = [
-        {"name": unicodedata.normalize("NFD", "é"), "kras_mechanism": True}
+        {
+            "name": unicodedata.normalize("NFD", "é"),
+            "chembl_id": "CHEMBL1",
+            "kras_mechanism": True,
+        }
     ]
     reject(raw, "selection.pilot_compounds[0].name: string is not in Unicode NFC")
+
+
+def test_pilot_compound_entries_carry_name_and_a_valid_chembl_id() -> None:
+    # traces: AC-10.1.5
+    raw = good_raw()
+    raw["selection"]["pilot_compounds"] = [
+        {"name": "sotorasib", "chembl_id": "CHEMBL4535757", "kras_mechanism": True},
+        {"name": "MRTX1133", "chembl_id": "CHEMBL5314958", "kras_mechanism": False},
+    ]
+    data = schema.validate_config(raw)
+    assert [c["chembl_id"] for c in data["selection"]["pilot_compounds"]] == [
+        "CHEMBL4535757",
+        "CHEMBL5314958",
+    ]
+
+
+def test_a_chembl_id_may_have_twelve_digits_but_not_thirteen() -> None:
+    # traces: AC-10.1.5
+    for digits, ok in (("1" * 12, True), ("1" * 13, False)):
+        raw = good_raw()
+        raw["selection"]["pilot_compounds"] = [
+            {"name": "x", "chembl_id": f"CHEMBL{digits}", "kras_mechanism": True}
+        ]
+        if ok:
+            schema.validate_config(raw)
+        else:
+            with pytest.raises(SchemaError):
+                schema.validate_config(raw)
+
+
+def test_pilot_compound_names_must_be_unique_too() -> None:
+    # traces: AC-10.1.5
+    raw = good_raw()
+    raw["selection"]["pilot_compounds"] = [
+        {"name": "sotorasib", "chembl_id": "CHEMBL1", "kras_mechanism": True},
+        {"name": "sotorasib", "chembl_id": "CHEMBL2", "kras_mechanism": True},
+    ]
+    reject(raw, "pilot_compounds[1]: duplicate name 'sotorasib'")
+
+
+@pytest.mark.parametrize(
+    "bad",
+    ["", "chembl4535757", "CHEMBL", "CHEMBL0", "CHEMBL12x", "4535757", " CHEMBL1"],
+)
+def test_pilot_compound_chembl_id_format_is_checked(bad: str) -> None:
+    # traces: AC-10.1.5
+    raw = good_raw()
+    raw["selection"]["pilot_compounds"] = [
+        {"name": "x", "chembl_id": bad, "kras_mechanism": True}
+    ]
+    with pytest.raises(SchemaError):
+        schema.validate_config(raw)
 
 
 def test_secret_like_key_inside_a_table_in_a_list_is_rejected() -> None:
     # traces: AC-11.1.1
     raw = good_raw()
     raw["selection"]["pilot_compounds"] = [
-        {"name": "x", "kras_mechanism": True, "api_token": "t"}
+        {"name": "x", "chembl_id": "CHEMBL1", "kras_mechanism": True, "api_token": "t"}
     ]
     reject(raw, "selection.pilot_compounds[0].api_token: key name looks like a secret")
 
